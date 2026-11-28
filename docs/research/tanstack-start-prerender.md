@@ -21,7 +21,7 @@ Docs and source read at TanStack/router `main` commit [`10b22c2`](https://github
 
 ## Evidence method
 
-I built a throwaway project (not committed) with the versions above. It had `src/routes/{-$locale}/index.tsx`, `projects.tsx` and `404.tsx`, plus a root route with `head()`, `HeadContent` and `Scripts`. I ran `vite build` with several prerender configs. Then I served `dist/client` from a small static server that copies Cloudflare's `404-page` behaviour, and loaded pages in Playwright. Every "observed" claim below comes from those runs.
+I built a throwaway project (not committed) with the versions above. It had `src/routes/{-$locale}/index.tsx`, `projects.tsx` and `404.tsx`, plus a root route with `head()`, `HeadContent` and `Scripts`. I ran `vite build` with several prerender configs. Then I served `dist/client` from a small static server that copies Cloudflare's `404-page` behaviour, and loaded pages in Playwright to check hydration. I also served both output layouts with `wrangler dev` (4.169.0, assets-only, no `main`) and checked status codes and redirects with curl. Every "observed" claim below comes from those runs. The hydration findings in §3 come from the mock server and Playwright, and the routing table in §7 comes from wrangler.
 
 ## 1. Enabling prerender, and the config API
 
@@ -73,7 +73,7 @@ Other files emitted into `dist/client`: `assets/*.js` (hashed chunks), `sitemap.
 - Yes for serving: `dist/client` is a self-contained static folder (HTML + `/assets/*.js`). It needs no Worker and no server at request time. No `main`, no `@cloudflare/vite-plugin`, no SSR preset. The Cloudflare setup in the [hosting guide](https://github.com/TanStack/router/blob/10b22c276ea785fcc9cc051011a4a1541ec2d0b4/docs/start/framework/react/guide/hosting.md) (`main: "@tanstack/react-start/server-entry"`) is for SSR, so this site skips it. Point `assets.directory` at `./dist/client`.
 - The HTML is fully rendered (content readable without JS). The client JS then **hydrates** it as a normal TanStack Router app, and later navigations happen client-side.
 - **Not "SPA mode".** `spa.enabled` prerenders only a root shell (`/_shell.html`) plus a catch-all rewrite ([spa-mode.md](https://github.com/TanStack/router/blob/10b22c276ea785fcc9cc051011a4a1541ec2d0b4/docs/start/framework/react/guide/spa-mode.md)). This site wants plain `prerender`, with no shell.
-- **Inline scripts are always emitted** (observed in every Page). There is a `$_TSR`/`$R` dehydration bootstrap `<script>`, a stream-boundary `<script>`, and, with `scrollRestoration: true`, a scroll-restoration inline `<script>`. **A strict CSP needs `'unsafe-inline'` or per-build hashes.** That feeds the `_headers`/CSP decision.
+- **Inline scripts are always emitted** (observed in every Page). There is a `$_TSR`/`$R` dehydration bootstrap `<script>`, a stream-boundary `<script>`, and, with `scrollRestoration: true`, a scroll-restoration inline `<script>`. The dehydration script embeds per-Page match ids and a render timestamp. Observed: `u:1795888946063` in `fr/projects`, `u:1795888946097` in `de/projects`, and different values again on the next build. **Its hash therefore changes per Page and per build, so a single site-wide CSP hash list in `_headers` can't work.** A strict CSP needs a post-build script that writes per-path `_headers` hashes, or `'unsafe-inline'` for `script-src`. That feeds the `_headers`/CSP decision.
 - Build-time pitfall (observed on this Windows machine): the prerender `fetch` to the `localhost` preview server sometimes failed with `ConnectTimeoutError` on `::1`. That was 3 of about 8 builds, and the default `retryCount: 0` doesn't retry. Setting `preview: { host: '127.0.0.1' }` in `vite.config.ts` made the following builds pass. Setting `prerender.retryCount` is also worth doing. This is probably not an issue on Linux CI runners, but that is unverified.
 
 ## 5. Head management
@@ -98,10 +98,22 @@ Per-route `head()` (`meta`, `links`, `scripts`) is rendered into the static `<he
 - `loc` is `host + path`, with no trailing slash added. Observed: `https://example.dev/fr/projects`.
 - **robots.txt:** there is no generator. The docs recommend a static `public/robots.txt`, or a server route (which is not usable without a server). `llms.txt` has no built-in either. Both need a static file or a post-build script.
 
-## 7. Pitfalls with Cloudflare Workers static assets
+**Observed in `wrangler dev` (wrangler 4.169.0, assets-only `wrangler.jsonc` with no `main`, `assets.directory: ./dist/client`, `not_found_handling: "404-page"`, default `html_handling`):**
 
-- **Trailing slashes:** `html_handling` defaults to `auto-trailing-slash` ([CF docs](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/)). `foo.html` is served at `/foo` and `foo/index.html` at `/foo/`. TanStack `<Link>` emits `/fr/projects` (observed). So with the default `autoSubfolderIndex: true`, every link and slash-less canonical goes through a redirect to `/fr/projects/`. **For slash-less Canonical URLs, use `autoSubfolderIndex: false`** (`fr/projects.html`, `fr.html`). Or keep folders and use trailing-slash URLs everywhere. This is a URL-scheme decision.
-- Per-Locale 404 works through nearest-`404.html` lookup (§3), but only after the hydration and optional-param pitfalls are dealt with.
+| Request | Folder layout (`autoSubfolderIndex: true`) | Flat layout (`autoSubfolderIndex: false`) |
+| --- | --- | --- |
+| `/` | 200 | 200 |
+| `/fr` | **307 → `/fr/`** | 200 (`fr.html`, next to the `fr/` folder, resolves fine) |
+| `/fr/` | 200 | 307 → `/fr` |
+| `/fr/projects` | **307 → `/fr/projects/`** | 200 |
+| `/fr/projects/` | 200 | 307 → `/fr/projects` |
+| `/fr/projects.html` | n/a | 307 → `/fr/projects` |
+| `/fr/nope` | 404, body of `fr/404.html` | 404, body of `fr/404.html` |
+| `/nope`, `/xyz` | 404, body of root `404.html` | 404, body of root `404.html` |
+| `/pages.json` | n/a | **200 (publicly served)** |
+
+- **Trailing slashes:** `html_handling` defaults to `auto-trailing-slash` ([CF docs](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/)), and the table above confirms it. TanStack `<Link>` emits slash-less hrefs such as `/fr/projects` (observed in the HTML). So with the default folder layout, every internal link and every slash-less canonical costs a 307. **For slash-less Canonical URLs, use `autoSubfolderIndex: false`.** Or keep folders and use trailing-slash URLs everywhere, which works against what `<Link>` emits. This is a URL-scheme decision.
+- Per-Locale 404 works through the nearest-`404.html` lookup (confirmed in wrangler above). The hydration and optional-param pitfalls in §3 still apply in the browser.
 - Assets-only Workers (no `main`) never run a script, so requests aren't billed. All routing is static.
 - `pages.json` and `dist/server` must not end up in the deployed asset directory, or should be removed (§6). Only `dist/client` should be uploaded.
 
