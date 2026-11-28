@@ -8,7 +8,7 @@ Research for issue #4. Researched 2026-11-28. Target: an **assets-only** Worker 
 - **File layout: `<locale-prefix>/<page>/index.html`**. This is what TanStack Start already emits (`autoSubfolderIndex: true` is the default). Never emit both `x.html` and `x/index.html` for the same Page.
 - **Canonical URLs never end in a slash, except the root `/`**: `/`, `/projects`, `/fr`, `/fr/projects`, `/de/about`. Every other spelling (`/fr/`, `/fr/index.html`, `/fr/projects/`, `/fr/projects.html`, `/fr/projects/index.html`) gets a 307 to the canonical URL.
 - Why drop rather than force: TanStack Router's `trailingSlash` option defaults to `'never'`, so the `<a href>` values the prerender writes have no trailing slash. With `drop-trailing-slash`, every internal link, the canonical tag, hreflang and the sitemap all use the URL that answers 200 with no redirect, and we change no framework defaults. With the default `auto-trailing-slash`, every `index.html` Page would canonicalise to `/fr/projects/`, so each crawled internal link would cost a 307. (`force-trailing-slash` plus router `trailingSlash: 'always'` would also be consistent. It just means changing a default for no gain.)
-- **Localized 404**: emit `404.html` (root, `en`), `fr/404.html` and `de/404.html` as **flat files**, not as `fr/404/index.html`. Set `not_found_handling: "404-page"`. Unknown paths under `/fr/...` get `fr/404.html` with **status 404**.
+- **Localized 404**: emit `404.html` (root, `en`), `fr/404.html` and `de/404.html` as **flat files**, not as `fr/404/index.html`. How the build produces them is still to confirm, see section 2. Set `not_found_handling: "404-page"`. Unknown paths under `/fr/...` get `fr/404.html` with **status 404**.
 - **www → apex**: this cannot go in `wrangler.jsonc` or `_redirects`. Use a dashboard Redirect Rule (steps below). Only the apex is a Worker Custom Domain.
 - **`account_id`**: leave it out of `wrangler.jsonc`. CI sets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as secrets. Pin **`wrangler@4.169.0`**.
 
@@ -17,7 +17,7 @@ Research for issue #4. Researched 2026-11-28. Target: an **assets-only** Worker 
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "homepage",
-  "compatibility_date": "2026-11-28",
+  "compatibility_date": "2026-11-27", // must not exceed the bundled runtime's date (miniflare 5.20261127.0)
   "assets": {
     "directory": "./dist/client", // whatever the build output dir turns out to be
     "html_handling": "drop-trailing-slash",
@@ -86,7 +86,8 @@ Takeaways:
 - **Conflict trap**: with both `x/both.html` and `x/both/index.html` present, `auto` served **both** `/x/both` and `/x/both/` with 200 (two URLs for one Page). `force` served `/x/both.html` with 200, and `drop` served `/x/both/index.html` with 200. The verify script should fail the build if a Page exists in both shapes.
 - `404.html` is itself reachable with a **200** (`/404`, `/fr/404` under drop). Give 404 pages `<meta name="robots" content="noindex">` and keep them out of `sitemap.xml`.
 - Non-HTML assets (`/robots.txt`, `/sitemap.xml`, `/llms.txt`) are served as-is in every mode. `/sitemap.xml/` is 404.
-- Docs discrepancy: the docs' `auto-trailing-slash` table appeared to say `/folder.html` redirects to `/folder`. We observed `/fr/projects.html` → 307 → `/fr/projects/`. Trust the observation.
+- Docs discrepancy (minor, `auto-trailing-slash` only): the raw docs table (`index.md`, lines 67-70) says `/folder.html`, `/folder/index` and `/folder/index.html` → 307 to `/folder`, which would mean a second hop to `/folder/`. We observed one hop straight to the slash form (`/fr/projects.html` and `/fr/projects/index.html` → 307 → `/fr/projects/`). The force and drop tables match what we observed exactly.
+- Every html_handling redirect is a **307** (temporary), and no setting changes that. This is harmless for SEO as long as every internal link, canonical tag, hreflang and sitemap entry points at the 200 URL. Redirects are only a safety net for hand-typed or external URLs.
 
 Docs: [HTML handling](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/) (updated 2026-04-23). It confirms the four modes, that `auto-trailing-slash` is the default, and that every redirect is 307.
 
@@ -101,8 +102,8 @@ Docs: [HTML handling](https://developers.cloudflare.com/workers/static-assets/ro
     if (eTag) return { asset: { eTag, status: NotFoundResponse.status }, ... };
   }
   ```
-- Observed: `/fr/nope` and `/fr/deep/nope` → `fr/404.html` with status **404**. `/nope` and `/de/nope` (no `de/404.html` in the fixture) → root `404.html` with status 404. Note that `/de` itself, a path at the root level, uses the root 404.
-- So a **per-Locale 404 works**. The file must be named `<locale>/404.html` exactly. `fr/404/index.html` is **not** found by the lookup. TanStack Start's default `autoSubfolderIndex` would emit `/fr/404` as `fr/404/index.html`, so the 404 routes need `pages: [{ path: '/fr/404', prerender: { outputPath: '/fr/404.html' } }]` (or a post-build rename). The verify script should assert that `404.html`, `fr/404.html` and `de/404.html` exist.
+- Observed: `/fr/nope` and `/fr/deep/nope` → `fr/404.html` with status **404**. `/nope` and `/de/nope` (no `de/404.html` in the fixture) → root `404.html` with status 404. In general, a missing path one segment deep (like `/frx`, or `/de` if `de/index.html` were missing) falls back to the root `404.html`, because its parent directory is `/`.
+- So a **per-Locale 404 works**. The file must be named `<locale>/404.html` exactly. `fr/404/index.html` is **not** found by the lookup. TanStack Start's default `autoSubfolderIndex` would emit a `/fr/404` route as `fr/404/index.html`. **To confirm in the build ticket** which mechanism produces the flat files: a per-page `prerender.outputPath: '/fr/404.html'` (only a docs example shows `outputPath`, and it is unverified for not-found routes), or a post-build rename. Also check whether prerendering a route that responds with a 404 status trips `failOnError: true` (the default). The verify script should assert that `404.html`, `fr/404.html` and `de/404.html` exist.
 - If no `404.html` exists at any level, the Worker returns a generic 404 with a null body. Docs: [Static site generation](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/).
 
 ## 3. `_headers` (works for assets-only Workers)
