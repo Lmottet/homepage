@@ -1,0 +1,368 @@
+<title>Terminal Look Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--
+  PROTOTYPE, throwaway. Wayfinder ticket: "What should the terminal-style look feel like in practice?" (Lmottet/homepage#7).
+  Plan: three structurally different variants of the Home Page shell (A Console, B Man page, C Tiled panes),
+  switchable with the bottom bar or ←/→ (hash #a/#b/#c). Font, accent, body size and theme are live controls.
+  "Phone" pins the frame to 390px; the layout reacts through container queries, not the viewport.
+  Never merged: lives on branch prototype/terminal-look only. Fonts load from Google Fonts here; the real site self-hosts.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Fira+Code:wght@400;500;600&display=swap">
+<style>
+/* Layout: one frame (container) holding a sidebar + content shell; below 760px of frame width it becomes a top bar. */
+:root {
+  /* dark first */
+  --bg: #0c0d0f; --surface: #14161a; --line: #26292f; --fg: #d4d4d8; --muted: #8b8b94; --strong: #f4f4f5;
+  --accent: #4ade80;
+  --font: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --fs: 15px; --lh: 1.65;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px; --s-16: 64px;
+  --radius: 6px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --bg: #f6f6f3; --surface: #ffffff; --line: #dcdcd6; --fg: #3f3f46; --muted: #5c5c66; --strong: #18181b; color-scheme: light; }
+}
+:root[data-theme="light"] { --bg: #f6f6f3; --surface: #ffffff; --line: #dcdcd6; --fg: #3f3f46; --muted: #5c5c66; --strong: #18181b; color-scheme: light; }
+
+/* accent pairs: [dark, light] — all ≥ 4.5:1 on bg and surface in their theme */
+:root[data-accent="green"]  { --acc-d: #4ade80; --acc-l: #15803d; }
+:root[data-accent="amber"]  { --acc-d: #f5b83d; --acc-l: #9a5b00; }
+:root[data-accent="cyan"]   { --acc-d: #38c8e0; --acc-l: #0b6e80; }
+:root[data-accent="violet"] { --acc-d: #a78bfa; --acc-l: #6d28d9; }
+:root { --acc-d: #4ade80; --acc-l: #15803d; --accent: var(--acc-d); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --accent: var(--acc-l); } }
+:root[data-theme="light"] { --accent: var(--acc-l); }
+:root[data-theme="dark"] { --accent: var(--acc-d); }
+
+* { box-sizing: border-box; }
+html, body { background: var(--bg); }
+body { color: var(--fg); font-family: var(--font); font-size: var(--fs); line-height: var(--lh); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: var(--s-4) 120px; }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+button { font: inherit; color: inherit; }
+h1, h2, h3 { color: var(--strong); text-wrap: balance; margin: 0; }
+.ph { color: var(--muted); font-style: italic; }
+.ph::before { content: "‹"; } .ph::after { content: "›"; }
+.label { text-transform: uppercase; letter-spacing: .12em; font-size: .78em; font-weight: 600; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.frame { container-type: inline-size; margin-inline: auto; max-width: 1180px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); overflow: clip; min-height: 640px; position: relative; }
+.frame.phone { max-width: 390px; }
+
+/* shared language switcher */
+.lang { display: inline-flex; gap: var(--s-2); }
+.lang button { background: none; border: 0; padding: 0 2px; cursor: pointer; color: var(--muted); }
+.lang button[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
+
+/* ============ A — Console ============ */
+.A { display: grid; grid-template-columns: 1fr; }
+.A .side { display: none; }
+.A .top { display: flex; align-items: center; justify-content: space-between; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
+.A .top .menu { background: none; border: 1px solid var(--line); border-radius: var(--radius); padding: 2px var(--s-3); cursor: pointer; }
+.A .drop { border-bottom: 1px solid var(--line); padding: var(--s-3) var(--s-4) var(--s-4); display: grid; gap: var(--s-4); }
+.A nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+.A nav a { color: var(--fg); text-decoration: none; display: block; padding: 2px 0; }
+.A nav a::before { content: "  "; white-space: pre; color: var(--accent); }
+.A nav a[aria-current="page"] { color: var(--accent); }
+.A nav a[aria-current="page"]::before { content: "> "; }
+.A main { padding: var(--s-6) var(--s-4) var(--s-12); min-width: 0; display: grid; gap: var(--s-12); max-width: 68ch; }
+.A .prompt { color: var(--muted); }
+.A .prompt b { color: var(--accent); font-weight: 500; }
+.A section > h2 { font-size: .8em; text-transform: uppercase; letter-spacing: .14em; padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); margin-bottom: var(--s-4); }
+.A .hero h1 { font-size: 1.9em; line-height: 1.2; margin-block: var(--s-2) var(--s-4); }
+.A .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s-3); }
+.A .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: var(--s-3) var(--s-4); }
+.A .card ul { list-style: none; margin: var(--s-2) 0 0; padding: 0; }
+.A .rows { list-style: none; margin: 0; padding: 0; }
+.A .rows li { display: flex; gap: var(--s-3); align-items: baseline; padding-block: var(--s-2); border-bottom: 1px dashed var(--line); }
+.A .rows li .dom { margin-left: auto; color: var(--muted); font-size: .88em; white-space: nowrap; }
+@container (min-width: 760px) {
+  .A { grid-template-columns: 240px 1fr; }
+  .A .top, .A .drop { display: none !important; }
+  .A .side { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-8); border-right: 1px solid var(--line); padding: var(--s-6) var(--s-4); position: sticky; top: 0; align-self: start; min-height: 640px; }
+  .A main { padding: var(--s-12) var(--s-12) var(--s-16); }
+}
+
+/* ============ B — Man page ============ */
+.B { display: grid; grid-template-columns: 1fr; }
+.B .side { display: none; }
+.B .top { display: flex; align-items: center; justify-content: space-between; padding: var(--s-3) var(--s-4); }
+.B .tabs { display: flex; gap: var(--s-6); overflow-x: auto; padding: 0 var(--s-4); border-bottom: 1px solid var(--line); }
+.B .tabs a, .B .side nav a { color: var(--fg); text-decoration: none; padding: var(--s-2) 0; white-space: nowrap; border-bottom: 2px solid transparent; }
+.B .tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+.B main { padding: var(--s-6) var(--s-4) var(--s-12); min-width: 0; }
+.B .manhead { display: none; }
+.B .man { display: grid; gap: var(--s-8); max-width: 72ch; }
+.B .man h2 { font-size: 1em; letter-spacing: .06em; margin-bottom: var(--s-2); }
+.B .man .body { padding-left: var(--s-8); }
+.B dl { margin: 0; display: grid; grid-template-columns: 1fr; gap: var(--s-1) var(--s-6); }
+.B dt { color: var(--strong); font-weight: 500; }
+.B dd { margin: 0 0 var(--s-3); }
+.B ol { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+.B ol li { display: grid; grid-template-columns: 3.5ch 1fr; }
+.B ol li .n { color: var(--muted); }
+.B .url { color: var(--muted); font-size: .88em; display: block; overflow-wrap: anywhere; }
+@container (min-width: 760px) {
+  .B { grid-template-columns: 180px 1fr; }
+  .B .top, .B .tabs { display: none; }
+  .B .side { display: block; border-right: 1px solid var(--line); padding: var(--s-8) var(--s-4); }
+  .B .side .who { color: var(--strong); font-weight: 600; margin-bottom: var(--s-8); }
+  .B .side nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+  .B .side nav a { display: block; padding: 2px 0 2px var(--s-3); border-bottom: 0; border-left: 2px solid transparent; }
+  .B .side nav a[aria-current="page"] { color: var(--accent); border-left-color: var(--accent); }
+  .B main { padding: var(--s-8) var(--s-12) var(--s-16); }
+  .B .manhead { display: flex; justify-content: space-between; color: var(--muted); padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); margin-bottom: var(--s-8); }
+  .B dl { grid-template-columns: 16ch 1fr; }
+  .B dd { margin: 0; }
+}
+
+/* ============ C — Tiled panes ============ */
+.C { display: grid; grid-template-columns: 1fr; }
+.C .side { display: none; }
+.C .top { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
+.C .top .who { margin-right: auto; color: var(--strong); font-weight: 600; }
+.C .burger { background: none; border: 1px solid var(--line); border-radius: var(--radius); width: 36px; height: 32px; cursor: pointer; }
+.C .drawer { position: absolute; inset: 0; background: var(--bg); z-index: 5; padding: var(--s-4); display: grid; align-content: start; gap: var(--s-6); }
+.C .drawer .close { justify-self: end; }
+.C .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.C .seg button { background: none; border: 0; padding: 2px var(--s-3); cursor: pointer; color: var(--muted); }
+.C .seg button + button { border-left: 1px solid var(--line); }
+.C .seg button[aria-pressed="true"] { color: var(--accent); background: var(--surface); font-weight: 600; }
+.C nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+.C nav a { color: var(--fg); text-decoration: none; display: flex; justify-content: space-between; padding: var(--s-1) var(--s-2); border-radius: 4px; }
+.C nav a .k { color: var(--muted); font-size: .85em; }
+.C nav a[aria-current="page"] { color: var(--accent); background: var(--surface); }
+.C main { padding: var(--s-4); min-width: 0; display: grid; gap: var(--s-4); grid-template-columns: 1fr; }
+.C .pane { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s-6) var(--s-4) var(--s-4); position: relative; min-width: 0; }
+.C .pane > h2 { position: absolute; top: -0.8em; left: var(--s-3); background: var(--bg); padding: 0 var(--s-2); font-size: .8em; text-transform: uppercase; letter-spacing: .12em; }
+.C .pane > h2::before { content: "─ "; color: var(--muted); } .C .pane > h2::after { content: " ─"; color: var(--muted); }
+.C .bio { display: grid; gap: var(--s-4); }
+.C .avatar { width: 72px; aspect-ratio: 1; max-width: 100%; border: 1px dashed var(--line); border-radius: var(--radius); display: grid; place-items: center; color: var(--muted); font-size: .7em; text-align: center; }
+.C .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.C .chip { border: 1px solid var(--line); border-radius: 999px; padding: 0 var(--s-3); font-size: .9em; }
+.C .chipgroup + .chipgroup { margin-top: var(--s-3); }
+.C .ilist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.C .ilist .note { display: block; color: var(--muted); font-size: .9em; }
+.C .readme { max-width: 68ch; }
+@container (min-width: 760px) {
+  .C { grid-template-columns: 220px 1fr; }
+  .C .top, .C .drawer { display: none !important; }
+  .C .side { display: grid; align-content: start; gap: var(--s-6); border-right: 1px solid var(--line); padding: var(--s-6) var(--s-4); }
+  .C .side .who { color: var(--strong); font-weight: 600; }
+  .C main { padding: var(--s-8); gap: var(--s-6); grid-template-columns: 1fr 1fr; align-content: start; }
+  .C .wide { grid-column: 1 / -1; }
+  .C .bio { grid-template-columns: 72px 1fr; }
+}
+
+/* ============ prototype chrome (not part of the design) ============ */
+.proto { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 50;
+  font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: #111; color: #fff; border: 2px solid #ff3ea5; border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.45); padding: 8px 10px; display: grid; gap: 6px; width: min(760px, calc(100vw - 24px)); }
+.proto .row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.proto button, .proto select { font: inherit; background: #222; color: #fff; border: 1px solid #555; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+.proto button[aria-pressed="true"] { background: #ff3ea5; border-color: #ff3ea5; color: #111; }
+.proto .vname { font-weight: 700; min-width: 15ch; text-align: center; }
+.proto .readout { color: #bbb; font: 11px/1.4 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.proto .warn { color: #ffb4b4; }
+.proto label { display: inline-flex; gap: 4px; align-items: center; }
+.tag { display: inline-block; font: 11px system-ui, sans-serif; background: #ff3ea5; color: #111; border-radius: 4px; padding: 1px 6px; margin-bottom: var(--s-2); }
+@media (prefers-reduced-motion: no-preference) { a, button { transition: color .12s, background-color .12s, border-color .12s; } }
+</style>
+
+<div id="frame" class="frame"></div>
+
+<div class="proto" role="region" aria-label="Prototype controls (not part of the design)">
+  <div class="row">
+    <button id="prev" aria-label="Previous variant">←</button>
+    <span class="vname" id="vname"></span>
+    <button id="next" aria-label="Next variant">→</button>
+    <label>Font <select id="font">
+      <option value="IBM Plex Mono">IBM Plex Mono</option>
+      <option value="JetBrains Mono">JetBrains Mono</option>
+      <option value="Fira Code">Fira Code</option>
+    </select></label>
+    <label>Accent <select id="accent">
+      <option value="green">green</option><option value="amber">amber</option><option value="cyan">cyan</option><option value="violet">violet</option>
+    </select></label>
+    <label>Body <select id="size">
+      <option value="14/1.6">14px / 1.6</option><option value="15/1.65" selected>15px / 1.65</option><option value="16/1.7">16px / 1.7</option>
+    </select></label>
+  </div>
+  <div class="row">
+    <span>Theme (prototype only):</span>
+    <button data-theme-btn="system" aria-pressed="true">system</button>
+    <button data-theme-btn="dark">dark</button>
+    <button data-theme-btn="light">light</button>
+    <button id="phone" aria-pressed="false">phone 390px</button>
+  </div>
+  <div class="readout" id="readout" aria-live="polite"></div>
+</div>
+
+<script>
+const VARIANTS = [
+  { key: 'a', name: 'A · Console' },
+  { key: 'b', name: 'B · Man page' },
+  { key: 'c', name: 'C · Tiled panes' },
+];
+const NAV = {
+  en: ['Home', 'Projects', 'About', 'Contact'],
+  fr: ['Accueil', 'Projets', 'À propos', 'Contact'],
+  de: ['Start', 'Projekte', 'Über mich', 'Kontakt'],
+};
+const PATHS = { en: ['/', '/projects', '/about', '/contact'], fr: ['/fr', '/fr/projects', '/fr/about', '/fr/contact'], de: ['/de', '/de/projects', '/de/about', '/de/contact'] };
+const state = { v: 0, locale: 'en', menu: false, theme: 'system', phone: false, page: 0 };
+
+// Placeholder Content only: the owner supplies every personal fact.
+const STACK = [
+  { group: 'Languages', items: ['language', 'language', 'language'] },
+  { group: 'Frameworks', items: ['framework', 'framework', 'framework'] },
+  { group: 'Infrastructure', items: ['platform', 'platform'] },
+  { group: 'Tools', items: ['tool', 'tool', 'tool'] },
+];
+const INFLUENCES = [
+  { title: 'book, talk or person', dom: 'example.com', note: 'why it matters, one line' },
+  { title: 'book, talk or person', dom: 'example.org', note: 'why it matters, one line' },
+  { title: 'blog or newsletter', dom: 'example.net', note: 'why it matters, one line' },
+];
+const LONG = 'Sample long text for judging readability, not Content. This paragraph runs past the usual width so the body size and line height can be judged on a real measure. The finished Site keeps running text near 65 characters per line, uses the same monospace face for headings and body, and keeps a single accent for links, focus rings and the active navigation item. Links in running text look like <a href="#">this one</a> so you can check their contrast and underline against the body grey.';
+const ph = t => `<span class="ph">${t}</span>`;
+
+function langSwitch(cls = 'lang') {
+  return `<div class="${cls}" role="group" aria-label="Language">${['en','fr','de'].map(l =>
+    `<button data-locale="${l}" aria-pressed="${l === state.locale}" lang="${l}">${l}</button>`).join('')}</div>`;
+}
+function navList(extra = () => '') {
+  return `<nav aria-label="Main"><ul>${NAV[state.locale].map((n, i) =>
+    `<li><a href="#" data-page="${i}" ${i === state.page ? 'aria-current="page"' : ''}>${n}${extra(i)}</a></li>`).join('')}</ul></nav>`;
+}
+
+function variantA() {
+  return `<div class="A">
+    <aside class="side">
+      <div style="display:grid;gap:var(--s-8)">
+        <div><div style="color:var(--strong);font-weight:600">lionel mottet</div><div class="prompt">~/lionelmottet.dev</div></div>
+        ${navList()}
+      </div>
+      <div style="display:grid;gap:var(--s-2)"><span class="label">lang</span>${langSwitch()}</div>
+    </aside>
+    <div class="top"><span style="color:var(--strong);font-weight:600">lionel mottet</span>
+      <button class="menu" data-menu aria-expanded="${state.menu}">${state.menu ? 'close' : 'menu'}</button></div>
+    ${state.menu ? `<div class="drop">${navList()}<div style="display:flex;gap:var(--s-3)"><span class="label">lang</span>${langSwitch()}</div></div>` : ''}
+    <main>
+      <section class="hero">
+        <div class="prompt"><b>$</b> whoami</div>
+        <h1>Lionel Mottet</h1>
+        <p style="margin:0 0 var(--s-4)">${ph('role or one-line headline')}</p>
+        <p style="margin:0">${ph('short bio, 2 to 3 sentences, written by the owner')}</p>
+      </section>
+      <section><h2>Stack</h2><div class="grid">${STACK.map(s =>
+        `<div class="card"><div class="label">${s.group}</div><ul>${s.items.map(i => `<li>${ph(i)}</li>`).join('')}</ul></div>`).join('')}</div></section>
+      <section><h2>Influences</h2><ul class="rows">${INFLUENCES.map(x =>
+        `<li><a href="#">${ph(x.title)}</a><span class="dom">${x.dom}</span></li>`).join('')}</ul></section>
+      <section><h2>Readability</h2><p style="margin:0">${LONG}</p></section>
+    </main></div>`;
+}
+
+function variantB() {
+  return `<div class="B">
+    <aside class="side"><div class="who">lionel mottet</div>${navList()}</aside>
+    <div class="top"><span style="color:var(--strong);font-weight:600">lionel mottet</span>${langSwitch()}</div>
+    <nav class="tabs" aria-label="Main">${NAV[state.locale].map((n, i) =>
+      `<a href="#" data-page="${i}" ${i === state.page ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
+    <main>
+      <div class="manhead"><span>LIONELMOTTET.DEV(1)</span>${langSwitch()}<span>${PATHS[state.locale][state.page]}</span></div>
+      <div class="man">
+        <section><h2>NAME</h2><div class="body">Lionel Mottet — ${ph('role or one-line headline')}</div></section>
+        <section><h2>DESCRIPTION</h2><div class="body"><p style="margin:0 0 var(--s-3)">${ph('short bio, 2 to 3 sentences, written by the owner')}</p><p style="margin:0">${LONG}</p></div></section>
+        <section><h2>STACK</h2><div class="body"><dl>${STACK.map(s =>
+          `<dt>${s.group}</dt><dd>${s.items.map(ph).join(', ')}</dd>`).join('')}</dl></div></section>
+        <section><h2>SEE ALSO</h2><div class="body"><ol>${INFLUENCES.map((x, i) =>
+          `<li><span class="n">[${i + 1}]</span><span><a href="#">${ph(x.title)}</a><span class="url">https://${x.dom}/</span></span></li>`).join('')}</ol></div></section>
+      </div>
+    </main></div>`;
+}
+
+function variantC() {
+  const keys = i => `<span class="k">${i + 1}</span>`;
+  return `<div class="C">
+    <aside class="side"><div class="who">lionel mottet</div>${langSwitch('seg')}${navList(keys)}</aside>
+    <div class="top"><span class="who">lionel mottet</span>${langSwitch('seg')}
+      <button class="burger" data-menu aria-expanded="${state.menu}" aria-label="Open menu">≡</button></div>
+    ${state.menu ? `<div class="drawer"><button class="burger close" data-menu aria-label="Close menu">×</button>${navList(keys)}</div>` : ''}
+    <main>
+      <section class="pane wide"><h2>bio</h2><div class="bio">
+        <div class="avatar">photo<br>placeholder</div>
+        <div><h1 style="font-size:1.5em;line-height:1.25">Lionel Mottet</h1><p style="margin:var(--s-1) 0 var(--s-3);color:var(--muted)">${ph('role or one-line headline')}</p>
+        <p style="margin:0">${ph('short bio, 2 to 3 sentences, written by the owner')}</p></div></div></section>
+      <section class="pane"><h2>stack</h2>${STACK.map(s =>
+        `<div class="chipgroup"><div class="label" style="margin-bottom:var(--s-1)">${s.group}</div><div class="chips">${s.items.map(i => `<span class="chip">${ph(i)}</span>`).join('')}</div></div>`).join('')}</section>
+      <section class="pane"><h2>influences</h2><ul class="ilist">${INFLUENCES.map(x =>
+        `<li><a href="#">${ph(x.title)}</a> <span style="color:var(--muted)">↗ ${x.dom}</span><span class="note">${ph(x.note)}</span></li>`).join('')}</ul></section>
+      <section class="pane wide"><h2>readme</h2><p class="readme" style="margin:0">${LONG}</p></section>
+    </main></div>`;
+}
+
+const frame = document.getElementById('frame');
+const root = document.documentElement;
+function render() {
+  frame.innerHTML = `<div style="padding:var(--s-2) var(--s-3) 0"><span class="tag">PROTOTYPE · placeholder Content</span></div>` + [variantA, variantB, variantC][state.v]();
+  document.getElementById('vname').textContent = VARIANTS[state.v].name;
+  frame.classList.toggle('phone', state.phone);
+  document.getElementById('phone').setAttribute('aria-pressed', state.phone);
+  document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeBtn === state.theme));
+  readout();
+}
+function readout() {
+  const cs = getComputedStyle(root);
+  const font = document.getElementById('font').value;
+  const loaded = document.fonts ? document.fonts.check(`16px "${font}"`) : true;
+  const dark = state.theme === 'dark' || (state.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const t = n => cs.getPropertyValue(n).trim();
+  document.getElementById('readout').innerHTML =
+    `${VARIANTS[state.v].name} · ${dark ? 'dark' : 'light'} · font "${font}" ${loaded ? '(loaded)' : '<span class="warn">(NOT LOADED, fallback showing)</span>'} · body ${t('--fs')}/${t('--lh')}<br>` +
+    `bg ${t('--bg')} surface ${t('--surface')} line ${t('--line')} fg ${t('--fg')} muted ${t('--muted')} strong ${t('--strong')} accent ${dark ? t('--acc-d') : t('--acc-l')}<br>` +
+    `spacing 4·8·12·16·24·32·48·64px · radius ${t('--radius')} · frame ${Math.round(frame.getBoundingClientRect().width)}px (sidebar ≥ 760px)`;
+}
+
+function setVariant(i) {
+  state.v = (i + VARIANTS.length) % VARIANTS.length; state.menu = false;
+  try { history.replaceState(null, '', '#' + VARIANTS[state.v].key); } catch (e) {}
+  render();
+}
+document.getElementById('prev').onclick = () => setVariant(state.v - 1);
+document.getElementById('next').onclick = () => setVariant(state.v + 1);
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.key === 'ArrowLeft') setVariant(state.v - 1);
+  if (e.key === 'ArrowRight') setVariant(state.v + 1);
+});
+frame.addEventListener('click', e => {
+  const l = e.target.closest('[data-locale]'); if (l) { state.locale = l.dataset.locale; root.lang = state.locale; render(); return; }
+  const p = e.target.closest('[data-page]'); if (p) { e.preventDefault(); state.page = +p.dataset.page; state.menu = false; render(); return; }
+  if (e.target.closest('[data-menu]')) { state.menu = !state.menu; render(); return; }
+  if (e.target.closest('a[href="#"]')) e.preventDefault();
+});
+document.getElementById('font').onchange = e => { root.style.setProperty('--font', `"${e.target.value}", ui-monospace, "Cascadia Mono", Consolas, monospace`); readout(); };
+document.getElementById('accent').onchange = e => { root.dataset.accent = e.target.value; readout(); };
+document.getElementById('size').onchange = e => { const [fs, lh] = e.target.value.split('/'); root.style.setProperty('--fs', fs + 'px'); root.style.setProperty('--lh', lh); readout(); };
+document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => {
+  state.theme = b.dataset.themeBtn;
+  if (state.theme === 'system') delete root.dataset.theme; else root.dataset.theme = state.theme;
+  render();
+});
+document.getElementById('phone').onclick = () => { state.phone = !state.phone; render(); };
+window.addEventListener('hashchange', () => { const i = VARIANTS.findIndex(v => '#' + v.key === location.hash); if (i >= 0 && i !== state.v) { state.v = i; render(); } });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', readout);
+if (document.fonts) document.fonts.ready.then(readout);
+document.fonts?.addEventListener?.('loadingdone', readout);
+window.addEventListener('resize', readout);
+
+const start = VARIANTS.findIndex(v => '#' + v.key === location.hash);
+state.v = start >= 0 ? start : 0;
+render();
+</script>
