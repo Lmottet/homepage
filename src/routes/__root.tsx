@@ -8,6 +8,7 @@ import { Socials } from '../components/Socials';
 import { profile } from '../content/profile';
 import { m } from '../paraglide/messages';
 import { getLocale } from '../paraglide/runtime';
+import { ICON_LINKS } from '../site/config';
 import { indexablePageForRoute, pageHead } from '../site/head';
 import appCss from '../styles/app.css?url';
 
@@ -26,7 +27,7 @@ export const Route = createRootRoute({
           ? [{ title: m.not_found_title() }, { name: 'robots', content: 'noindex' }]
           : (pageTags?.meta ?? [{ title: profile.name }])),
       ],
-      links: [{ rel: 'stylesheet', href: appCss }, ...(pageTags?.links ?? [])],
+      links: [{ rel: 'stylesheet', href: appCss }, ...ICON_LINKS, ...(pageTags?.links ?? [])],
     };
   },
   shellComponent: RootDocument,

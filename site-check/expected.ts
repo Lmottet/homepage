@@ -31,5 +31,6 @@ export function servedTextResponses(localizedPages: readonly { path: string }[])
     ['/build-info.json', 200],
     ['/llms.txt', 200],
     ['/fr/llms.txt', 200],
+    ['/favicon.svg', 200],
   ];
 }

@@ -58,7 +58,8 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
   route files carry no head code. Title and description from `pageMeta`, OG + `twitter:card` (`og:locale` from
   `ogLocales` in `locales.ts`, e.g. `fr_FR`, plus `og:locale:alternate` for the other Locales), canonical, hreflang
   `en`/`fr`/`x-default`. The default OG image is `public/og.png` (`OG_IMAGE` in `config.ts`): unhashed, never under
-  `/assets/`; the owner replaces the file in place.
+  `/assets/`; the owner replaces the file in place. Site icons (`ICON_LINKS` in `config.ts`, files in `public/`) are
+  linked from the **root** `head` for every Page, Not Found included; the `icons` check pins paths and content types.
 - **Crawl files** (#37): `sitemap.xml` is Start's built-in sitemap (`sitemap.host` + per-page `alternateRefs` in
   `vite.config.ts`); `robots.txt` is the post-build step `robots.ts`. Checks: `head`, `crawl-files`, `hygiene`
   (no `localhost`/`127.0.0.1`) and `no-email`, which both read `servedTextResponses` in `site-check/expected.ts`: append new served text files there.
