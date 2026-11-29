@@ -29,9 +29,10 @@ const PAGES: readonly { path: string; locale: string; canonical: string; type: s
   { path: '/fr/about', locale: 'fr', canonical: `${SITE}/fr/about`, type: 'ProfilePage' },
 ];
 
-const LLMS: readonly { path: string; locale: string }[] = [
-  { path: '/llms.txt', locale: 'en' },
-  { path: '/fr/llms.txt', locale: 'fr' },
+// Section headings in each Locale's own words (spec story 23: never fall back to English).
+const LLMS: readonly { path: string; locale: string; sections: readonly string[] }[] = [
+  { path: '/llms.txt', locale: 'en', sections: ['Pages', 'Projects', 'Initiatives', 'Stack', 'Influences', 'Elsewhere'] },
+  { path: '/fr/llms.txt', locale: 'fr', sections: ['Pages', 'Projets', 'Initiatives', 'Stack', 'Influences', 'Ailleurs'] },
 ];
 
 type JsonNode = Record<string, unknown>;
@@ -153,7 +154,7 @@ export default defineCheck('ai-discovery', ({ site, test }) => {
     });
   }
 
-  for (const { path, locale } of LLMS) {
+  for (const { path, locale, sections } of LLMS) {
     test(`${path} follows the llms.txt structure and links only to "${locale}" Canonical URLs on the Site`, async () => {
       const response = await site.get(path);
       assert.equal(response.status, 200, `status of ${path}`);
@@ -172,12 +173,11 @@ export default defineCheck('ai-discovery', ({ site, test }) => {
         `${path}: only H2 headings and list items after the summary`,
       );
       const headings = rest.filter((line) => line.startsWith('## ')).map((line) => line.slice(3));
-      const allowed = ['Pages', 'Projects', 'Initiatives', 'Stack', 'Influences', 'Elsewhere'];
-      assert.equal(headings[0], 'Pages', `${path}: the first section is Pages`);
+      assert.equal(headings[0], sections[0], `${path}: the first section is ${String(sections[0])}`);
       assert.deepEqual(
         headings,
-        allowed.filter((heading) => headings.includes(heading)),
-        `${path}: sections in spec order`,
+        sections.filter((heading) => headings.includes(heading)),
+        `${path}: "${locale}" section headings, in spec order`,
       );
 
       const links = [...response.body.matchAll(/\]\(([^)\s]*)\)/g)].map(([, href = '']) => href);

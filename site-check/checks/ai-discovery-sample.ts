@@ -119,7 +119,7 @@ const LLMS_FR = `# Sample Person
 - [Projets](${SITE}/fr/projects): Tous les projets.
 - [À propos](${SITE}/fr/about)
 
-## Projects
+## Projets
 
 - [Sample App](https://app.example.com/): Une appli exemple. (2024, React)
 - [Bare Tool](${SITE}/fr/projects)
@@ -137,7 +137,7 @@ const LLMS_FR = `# Sample Person
 
 - [A Book](https://books.example.com/a): A façonné mes tests.
 
-## Elsewhere
+## Ailleurs
 
 - [ExampleNet](https://social.example.com/sample)
 - [s](https://third.example.org/s)

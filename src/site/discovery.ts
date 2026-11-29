@@ -122,6 +122,13 @@ function plainProse(prose: string): string {
 
 const parenthesized = (values: string[]) => (values.length > 0 ? `(${values.join(', ')})` : undefined);
 
+/** llms.txt section headings in each Locale's own words (never English on a French file); a missing Locale fails `tsc`. */
+const LLMS_HEADINGS: Readonly<Record<Locale, Readonly<Record<'pages' | 'projects' | 'initiatives' | 'stack' | 'influences' | 'elsewhere', string>>>> =
+  {
+    en: { pages: 'Pages', projects: 'Projects', initiatives: 'Initiatives', stack: 'Stack', influences: 'Influences', elsewhere: 'Elsewhere' },
+    fr: { pages: 'Pages', projects: 'Projets', initiatives: 'Initiatives', stack: 'Stack', influences: 'Influences', elsewhere: 'Ailleurs' },
+  };
+
 function item(label: string, note: (string | undefined)[] = []): string {
   const text = note.filter(Boolean).join(' ');
   return text ? `- ${label}: ${text}` : `- ${label}`;
@@ -135,15 +142,16 @@ export function llmsTxt(locale: Locale, pageLabels: Readonly<Record<IndexablePag
   const { profile, stack, projects, initiatives, influences, pageMeta } = content;
   const summary = [realIn(profile.headline, locale), realIn(profile.shortBio, locale)].filter((line) => line !== undefined);
 
+  const heading = LLMS_HEADINGS[locale];
   const sections: [heading: string, items: string[]][] = [
     [
-      'Pages',
+      heading.pages,
       indexablePages.map(({ id, path }) =>
         item(`[${realIn(pageMeta[id].title, locale) ?? pageLabels[id]}](${canonicalUrl(path, locale)})`, [realIn(pageMeta[id].description, locale)]),
       ),
     ],
     [
-      'Projects',
+      heading.projects,
       present(
         projects.map((project) => {
           const name = real(project.name);
@@ -156,7 +164,7 @@ export function llmsTxt(locale: Locale, pageLabels: Readonly<Record<IndexablePag
       ),
     ],
     [
-      'Initiatives',
+      heading.initiatives,
       present(
         initiatives.map((initiative) => {
           const title = realIn(initiative.title, locale);
@@ -169,7 +177,7 @@ export function llmsTxt(locale: Locale, pageLabels: Readonly<Record<IndexablePag
       ),
     ],
     [
-      'Stack',
+      heading.stack,
       present(
         stack.map(({ label, items }) => {
           const names = realItems(items);
@@ -180,7 +188,7 @@ export function llmsTxt(locale: Locale, pageLabels: Readonly<Record<IndexablePag
       ),
     ],
     [
-      'Influences',
+      heading.influences,
       present(
         influences.map(({ name, url, note }) => {
           const shownName = real(name);
@@ -190,7 +198,7 @@ export function llmsTxt(locale: Locale, pageLabels: Readonly<Record<IndexablePag
       ),
     ],
     [
-      'Elsewhere',
+      heading.elsewhere,
       present(
         profile.socials.map(({ network, url, handle }) => {
           const shownUrl = real(url);
