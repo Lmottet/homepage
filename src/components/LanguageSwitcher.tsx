@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 import { useLocation, useRouterState } from '@tanstack/react-router';
 
 import { m } from '../paraglide/messages';
@@ -5,14 +7,31 @@ import { getLocale, locales } from '../paraglide/runtime';
 import { localizePath } from '../site/locales';
 import { isNotFoundPage, NOT_FOUND_PATH } from './NotFound';
 
+/** Nothing to unsubscribe from: the hydrated flag never changes after the first client render. */
+function unsubscribe(): void {
+  // no subscription to undo
+}
+const subscribeToNothing = () => unsubscribe;
+
+/** `false` in the prerendered HTML and during hydration, `true` once hydrated (React re-renders with the client value). */
+function useIsHydrated(): boolean {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+}
+
 // One plain link per Locale to the current Page in that Locale (a full document load of the prerendered twin).
 // Works on any Page, Not Found included: it localizes the Router's de-localized pathname.
 export function LanguageSwitcher() {
   const locationPath = useLocation({ select: (location) => location.pathname });
-  // On the Not Found Page, link to the other Locale's Not Found Page: the same hrefs whether it was prerendered at `/404`
-  // or hydrates at an unknown URL.
+  // The Not Found Page is prerendered once at `/404` but hydrates at whatever unknown URL Workers served it for. Its first
+  // render links to the Not Found Pages (the prerendered hrefs, so hydration matches); once hydrated, the links swap to
+  // the twin of the URL actually visited (`/fr/nope` -> `/nope`), so switching never loses the visitor's place.
   const isNotFound = useRouterState({ select: (state) => isNotFoundPage(state.matches) });
-  const pathname = isNotFound ? NOT_FOUND_PATH : locationPath;
+  const isHydrated = useIsHydrated();
+  const pathname = isNotFound && !isHydrated ? NOT_FOUND_PATH : locationPath;
   const current = getLocale();
   return (
     <div data-language-switcher role='group' aria-label={m.language_label()} className='flex items-baseline gap-3'>
