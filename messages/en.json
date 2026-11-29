@@ -1,6 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "home_stub": "This site is under construction.",
   "projects_stub": "Projects are coming soon.",
   "about_stub": "This page is coming soon.",
   "nav_home": "Home",
@@ -10,5 +9,7 @@
   "language_label": "Language",
   "language_heading": "lang",
   "menu_open": "menu",
-  "menu_close": "close"
+  "menu_close": "close",
+  "socials_heading": "Elsewhere",
+  "socials_label": "Socials"
 }

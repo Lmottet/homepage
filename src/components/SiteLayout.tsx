@@ -2,21 +2,22 @@ import type { ReactNode } from 'react';
 
 import { useLocation } from '@tanstack/react-router';
 
+import { profile } from '../content/profile';
 import { m } from '../paraglide/messages';
-import { OWNER_NAME, SITE_URL } from '../site/config';
+import { SITE_URL } from '../site/config';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MainNav } from './MainNav';
 
 const promptLine = `~/${new URL(SITE_URL).host}`;
 
 function OwnerName() {
-  return <span className='font-semibold text-strong lowercase'>{OWNER_NAME}</span>;
+  return <span className='font-semibold text-strong lowercase'>{profile.name}</span>;
 }
 
 // The Console shell (variant A) around every Page, Not Found included.
-// Desktop (`md` and up): a 240px sticky sidebar with name, prompt line, nav and, at its foot, the language switcher.
-// Below `md`: a top bar whose "menu" opens the nav and switcher (a `<details>`, so it works without JavaScript).
-// `menuExtra` is the slot for content the mobile menu also carries (socials, #34).
+// Desktop (`md` and up): a 240px sticky sidebar with name, prompt line, nav and, at its foot, `menuExtra` and the switcher.
+// Below `md`: a top bar whose "menu" opens the nav, switcher and `menuExtra` (a `<details>`, so it works without JavaScript).
+// `menuExtra` is the slot for what the navigation carries on every Page (the socials).
 export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNode; menuExtra?: ReactNode }>) {
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
@@ -29,7 +30,10 @@ export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNo
           </div>
           <MainNav />
         </div>
-        <LanguageSwitcher />
+        <div className='grid gap-4'>
+          {menuExtra}
+          <LanguageSwitcher />
+        </div>
       </aside>
 
       {/* Keyed on the path so the menu closes after an in-app navigation. */}
