@@ -18,13 +18,16 @@ function shownText(value: string | Placeholder): string {
 function one(root: HTMLElement, selector: string, path: string): HTMLElement {
   const found = root.querySelectorAll(selector);
   assert.equal(found.length, 1, `exactly one ${selector} on ${path}`);
-  return found[0] as HTMLElement;
+  const [first] = found;
+  assert.ok(first);
+  return first;
 }
 
 function assertShows(element: HTMLElement, value: string | Placeholder, what: string): void {
   assert.equal(element.text.trim(), shownText(value), what);
-  const marked = element.hasAttribute('data-placeholder') || element.querySelector('[data-placeholder]') !== null;
-  assert.equal(marked, isPlaceholder(value), `${what}: data-placeholder only on a Placeholder`);
+  // eslint-disable-next-line unicorn/dom-node-dataset -- node-html-parser has no typed dataset
+  const isMarked = element.getAttribute('data-placeholder') !== undefined || element.querySelector('[data-placeholder]') !== null;
+  assert.equal(isMarked, isPlaceholder(value), `${what}: data-placeholder only on a Placeholder`);
 }
 
 export default defineCheck('home', ({ site, localizedPages, test }) => {
@@ -33,7 +36,8 @@ export default defineCheck('home', ({ site, localizedPages, test }) => {
     const contentLocale = locale as Locale;
 
     test(`${path} bio block shows the profile from Content`, async () => {
-      const html = (await site.get(path)).html();
+      const response = await site.get(path);
+      const html = response.html();
       assert.equal(one(html, 'h1', path).text.trim(), profile.name, `h1 on ${path}`);
       const main = one(html, 'main', path);
       assertShows(one(main, '[data-profile="headline"]', path), localize(profile.headline, contentLocale), `headline on ${path}`);
@@ -41,11 +45,13 @@ export default defineCheck('home', ({ site, localizedPages, test }) => {
     });
 
     test(`${path} lists every social from Content, in file order`, async () => {
-      const main = one((await site.get(path)).html(), 'main', path);
+      const response = await site.get(path);
+      const main = one(response.html(), 'main', path);
       const entries = one(main, '[data-socials]', path).querySelectorAll('[data-social]');
       assert.equal(entries.length, profile.socials.length, `socials on ${path}`);
       for (const [index, social] of profile.socials.entries()) {
-        const entry = entries[index] as HTMLElement;
+        const entry = entries[index];
+        assert.ok(entry, `social ${index} on ${path}`);
         const links = entry.querySelectorAll('a');
         if (isPlaceholder(social.url)) assert.equal(links.length, 0, `social ${index} on ${path}: no link to a Placeholder URL`);
         else assert.equal(links[0]?.getAttribute('href'), social.url, `social ${index} href on ${path}`);
@@ -59,7 +65,8 @@ export default defineCheck('home', ({ site, localizedPages, test }) => {
   // Literal anchor from the ticket, independent of the Content module.
   test('/ and /fr have one h1 with the name', async () => {
     for (const path of ['/', '/fr']) {
-      const h1 = (await site.get(path)).html().querySelectorAll('h1');
+      const response = await site.get(path);
+      const h1 = response.html().querySelectorAll('h1');
       assert.deepEqual(
         h1.map((element) => element.text.trim()),
         ['Lionel Mottet'],
