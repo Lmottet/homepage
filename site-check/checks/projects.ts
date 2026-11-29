@@ -100,11 +100,10 @@ async function entryIds(site: SiteClient, path: string, listSelector: string): P
 
 export default defineCheck('projects', ({ site, localizedPages, test }) => {
   for (const { page, locale, path } of localizedPages) {
-    const contentLocale = locale as Locale;
     if (page.id === 'projects') {
       test(`${path} shows every Project from Content, in file order`, async () => {
         const main = await mainOf(site, path);
-        assertEntries(one(main, '[data-projects]', path), projects, contentLocale, path);
+        assertEntries(one(main, '[data-projects]', path), projects, locale, path);
       });
     } else if (page.id === 'home') {
       test(`${path} shows every Featured Project from Content, in file order`, async () => {
@@ -112,7 +111,7 @@ export default defineCheck('projects', ({ site, localizedPages, test }) => {
         assertEntries(
           one(main, '[data-featured-projects]', path),
           projects.filter((project) => project.featured),
-          contentLocale,
+          locale,
           path,
         );
       });

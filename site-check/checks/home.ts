@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { HTMLElement } from 'node-html-parser';
 
 import { profile } from '../../src/content/profile.ts';
-import { isPlaceholder, localize, type Locale, type Placeholder } from '../../src/content/types.ts';
+import { isPlaceholder, localize, type Placeholder } from '../../src/content/types.ts';
 import { defineCheck } from '../context.ts';
 
 // Markup hooks (stable attributes, not visual classes):
@@ -33,15 +33,14 @@ function assertShows(element: HTMLElement, value: string | Placeholder, what: st
 export default defineCheck('home', ({ site, localizedPages, test }) => {
   for (const { page, locale, path } of localizedPages) {
     if (page.id !== 'home') continue;
-    const contentLocale = locale as Locale;
 
     test(`${path} bio block shows the profile from Content`, async () => {
       const response = await site.get(path);
       const html = response.html();
       assert.equal(one(html, 'h1', path).text.trim(), profile.name, `h1 on ${path}`);
       const main = one(html, 'main', path);
-      assertShows(one(main, '[data-profile="headline"]', path), localize(profile.headline, contentLocale), `headline on ${path}`);
-      assertShows(one(main, '[data-profile="short-bio"]', path), localize(profile.shortBio, contentLocale), `short bio on ${path}`);
+      assertShows(one(main, '[data-profile="headline"]', path), localize(profile.headline, locale), `headline on ${path}`);
+      assertShows(one(main, '[data-profile="short-bio"]', path), localize(profile.shortBio, locale), `short bio on ${path}`);
     });
 
     test(`${path} lists every social from Content, in file order`, async () => {

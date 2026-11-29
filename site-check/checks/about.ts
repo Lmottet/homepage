@@ -6,7 +6,7 @@ import { influenceDomain, influences, type Influence } from '../../src/content/i
 import { initiatives, type Initiative } from '../../src/content/initiatives.ts';
 import { profile } from '../../src/content/profile.ts';
 import { stack } from '../../src/content/stack.ts';
-import { isPlaceholder, localize, type Locale, type Placeholder } from '../../src/content/types.ts';
+import { isPlaceholder, localize, type Placeholder } from '../../src/content/types.ts';
 import { defineCheck } from '../context.ts';
 
 // Markup hooks (stable attributes, not visual classes), inside <main>, in this order:
@@ -103,7 +103,6 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
 
   for (const { page, locale, path } of localizedPages) {
     if (page.id !== 'about') continue;
-    const contentLocale = locale as Locale;
     const pageHtml = async () => {
       const response = await site.get(path);
       return response.html();
@@ -117,7 +116,7 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
 
     test(`${path} bio is the long bio from Content`, async () => {
       const main = one(await pageHtml(), 'main', path);
-      const bio = localize(profile.bio, contentLocale);
+      const bio = localize(profile.bio, locale);
       const body = one(one(main, '[data-about-section="bio"]', path), '[data-profile="bio"]', path);
       if (isPlaceholder(bio)) assertShows(body, bio, `bio on ${path}`);
       else assert.ok(body.text.trim().length > 0 && !isMarked(body), `bio on ${path}`);
@@ -131,8 +130,8 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
         const entry = found[index];
         const where = `Initiative ${index} on ${path}`;
         assert.ok(entry, where);
-        assertShows(one(entry, '[data-initiative-title]', where), localize(initiative.title, contentLocale), `${where} title`);
-        const description = localize(initiative.description, contentLocale);
+        assertShows(one(entry, '[data-initiative-title]', where), localize(initiative.title, locale), `${where} title`);
+        const description = localize(initiative.description, locale);
         const body = one(entry, '[data-initiative-description]', where);
         if (isPlaceholder(description)) assertShows(body, description, `${where} description`);
         else assert.ok(body.text.trim().length > 0, `${where} description`);
@@ -155,7 +154,7 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
         const entry = found[index];
         const where = `stack category ${index} on ${path}`;
         assert.ok(entry, where);
-        assertShows(one(entry, '[data-stack-label]', where), localize(category.label, contentLocale), `${where} label`);
+        assertShows(one(entry, '[data-stack-label]', where), localize(category.label, locale), `${where} label`);
         const items = entries(entry, '[data-stack-item]', category.items.length, where);
         for (const [itemIndex, item] of category.items.entries()) {
           const element = items[itemIndex];
@@ -187,7 +186,7 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
         else {
           const [note] = notes;
           assert.ok(note && notes.length === 1, `${where}: one note`);
-          assertShows(note, localize(influence.note, contentLocale), `${where} note`);
+          assertShows(note, localize(influence.note, locale), `${where} note`);
         }
       }
     });

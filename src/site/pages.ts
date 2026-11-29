@@ -1,7 +1,7 @@
 // The Page registry: the single list of Pages. Prerender, navigation, sitemap, head tags, llms.txt and the Site check
 // all derive from it. Adding a Page = adding one entry to `pages`.
 // This file must not import generated Paraglide code (see locales.ts).
-import { locales, localizePath } from './locales.ts';
+import { locales, localizePath, type Locale } from './locales.ts';
 
 export interface PageDefinition {
   id: string;
@@ -56,7 +56,7 @@ export const navPages: readonly NavPage[] = pages.filter((page): page is NavPage
 
 export interface LocalizedPage {
   page: PageDefinition;
-  locale: string;
+  locale: Locale;
   /** Public path of this Localized Page, e.g. `/fr`. */
   path: string;
 }

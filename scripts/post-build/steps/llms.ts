@@ -1,7 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { Locale } from '../../../src/content/types.ts';
 import { llmsTxt } from '../../../src/site/discovery.ts';
 import { baseLocale, locales, localizePath } from '../../../src/site/locales.ts';
 
@@ -23,6 +22,6 @@ export default async function writeLlms(clientDirectory: string): Promise<void> 
   for (const locale of locales) {
     const directory = path.join(clientDirectory, locale === baseLocale ? '' : localizePath('/', locale));
     await mkdir(directory, { recursive: true });
-    await writeFile(path.join(directory, 'llms.txt'), llmsTxt(locale as Locale, await pageLabels(locale)));
+    await writeFile(path.join(directory, 'llms.txt'), llmsTxt(locale, await pageLabels(locale)));
   }
 }
