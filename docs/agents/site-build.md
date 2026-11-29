@@ -18,7 +18,10 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
 
 - **Site check concern** = one file in `site-check/checks/`, default-exporting `defineCheck(name, ({ site, siteUrl, localizedPages, test }) => …)`.
   It is picked up automatically. `site.get()` never follows redirects and caches per URL. Compare absolute URLs in HTML
-  against `siteUrl` (the Site URL), never against `site.baseUrl` (the origin under test).
+  against `siteUrl` (the Site URL), never against `site.baseUrl` (the origin under test). Shared helpers live next to
+  `run.ts`, never in `checks/` (every file there must be a concern): `site-check/assertions.ts` (`exactlyOne`,
+  `shownText`, `isMarked`, `assertShows`, `byText`) and `site-check/expected.ts` (hand-written expectations: `SITE`,
+  the production origin, and `servedTextResponses`). Never import `expected.ts` values from `src/`.
 - **Page registry**: `src/site/pages.ts`, one entry per Page. Prerender pages, and the Site check's `localizedPages`, are
   derived from it. Add fields to `PageDefinition` as needed.
   A Page also needs: a route file in `src/routes/` whose route id equals its registry `path`, a `pageMeta` entry in `src/content/pages.ts` (indexable Pages), and (if `inNav`) a label in `src/components/page-labels.ts`
@@ -35,33 +38,46 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
   `404.html` / `fr/404.html` (status 404) at the unknown URL and it hydrates there. `src/server.ts` turns the 404 into a
   200 for `/404` and `/fr/404` only, so the prerenderer accepts it; `vite.config.ts` emits non-indexable Pages flat
   (`outputPath: '/fr/404.html'`; the nearest-404 lookup never finds `fr/404/index.html`) and excludes them from the sitemap.
-  Anything that differs between the two renders is a React #418: key off `isNotFoundPage(matches)`, never the URL. Its
+  Anything that differs between the prerender and the hydration render is a React #418: key off `isNotFoundPage(matches)`,
+  never the URL, until hydrated. Its
   head tags (title = UI String `not_found_title`, `noindex`, no canonical/hreflang/OG) therefore come from the **root**
-  `head`. Never add a `/404` route (its Match wrapper alone breaks hydration). The switcher links to `/404` and
-  `/fr/404` on it. The Site check is HTTP-only: check hydration by hand (open `/fr/nope` in a browser, read the console).
+  `head`. Never add a `/404` route (its Match wrapper alone breaks hydration). On it the switcher renders
+  `/404` and `/fr/404` (prerender and hydration), then a `useSyncExternalStore` hydrated flag swaps them to the twin of
+  the visited URL (`/fr/nope` → `/nope`, `/fr/nope`). Requested directly, `/404` and `/fr/404` answer **200** (an
+  assets-only Worker serves the file as is) with `noindex` in both the robots meta and `X-Robots-Tag` (`_headers`); the
+  `not-found` check pins this. The Site check is HTTP-only: check hydration by hand (open `/fr/nope` in a browser, read
+  the console, and confirm the switcher hrefs changed).
 - **Content** (`src/content/`): see "Content foundation" below. The owner's name is `profile.name`.
 - **Site URL**: `src/site/config.ts` (`SITE_URL`). Build absolute URLs with `src/site/urls.ts` (`absoluteUrl`,
   `canonicalUrl`, `alternates`), which loads under plain Node (no Content, no Paraglide).
 - **Head tags** (#37): `src/site/head.ts` (`pageHead`), called from the **root** `head` for the leaf match's route id, so
-  route files carry no head code. Title and description from `pageMeta`, OG + `twitter:card`, canonical, hreflang
+  route files carry no head code. Title and description from `pageMeta`, OG + `twitter:card` (`og:locale` from
+  `ogLocales` in `locales.ts`, e.g. `fr_FR`, plus `og:locale:alternate` for the other Locales), canonical, hreflang
   `en`/`fr`/`x-default`. The default OG image is `public/og.png` (`OG_IMAGE` in `config.ts`): unhashed, never under
   `/assets/`; the owner replaces the file in place.
 - **Crawl files** (#37): `sitemap.xml` is Start's built-in sitemap (`sitemap.host` + per-page `alternateRefs` in
   `vite.config.ts`); `robots.txt` is the post-build step `robots.ts`. Checks: `head`, `crawl-files`, `hygiene`
-  (no `localhost`/`127.0.0.1`: append new served text files there and in `no-email`).
+  (no `localhost`/`127.0.0.1`) and `no-email`, which both read `servedTextResponses` in `site-check/expected.ts`: append new served text files there.
 - **AI discovery** (#38): `src/site/discovery.ts` builds JSON-LD (`jsonLd`, added to `pageHead`'s `meta` as
   `script:ld+json`, so Not Found gets none) and `llms.txt` (`llmsTxt`, post-build step `llms.ts`, `/llms.txt` and
   `/fr/llms.txt`) from Content, leaving out every Placeholder field or entry. Both take the Content as a parameter: the
   `ai-discovery-sample` check feeds them a neutral sample and asserts the exact output; `ai-discovery` checks the served
-  files. Pages without a real title use their nav label. Person never gets employment, education or contact fields.
+  files. Pages without a real title use their nav label (UI String `nav_<id>` of each `navPages` entry). Section headings
+  come from `LLMS_HEADINGS` (`Record<Locale, …>` in `discovery.ts`, never English on `/fr/llms.txt`). Person never gets
+  employment, education or contact fields.
 - **Locales**: `project.inlang/settings.json`. `src/site/locales.ts` reads it and must never import `src/paraglide/*`,
-  because `vite.config.ts` and the Site check load it before any compile.
-- **UI Strings**: `messages/en.json` and `messages/fr.json`. A key missing from `fr` fails `i18n:check`.
+  because `vite.config.ts` and the Site check load it before any compile. It declares the `Locale` union (`'en' | 'fr'`):
+  adding a Locale means editing `LOCALES` there too (it throws at load if the settings differ, and
+  `locales.type-test.ts` fails `tsc` if it drifts from Paraglide's `Locale`), plus `ogLocales` and `LLMS_HEADINGS`.
+- **UI Strings**: `messages/en.json` and `messages/fr.json`. A key missing from `fr` fails `i18n:check`. Code that runs
+  under plain Node (Site check, post-build steps) reads them through `src/site/ui-strings.ts` (`uiStrings`, `uiString`),
+  never with its own JSON import or file read.
 - **Paraglide options**: `project.inlang/paraglide.config.ts`, read by both the CLI and the Vite plugin.
 - **Post-build step** (robots.txt, llms.txt, …) = one file in `scripts/post-build/steps/`, default-exporting
   `(clientDirectory) => void | Promise<void>`. Steps run in file-name order after `vite build`.
-- **Headers** (#39): `public/_headers` (copied into `dist/client`), two rules: security headers on `/*`, `immutable`
-  on `/assets/*` only. Rules stack and a repeated header is comma-joined, so set each header in one rule only. The
+- **Headers** (#39): `public/_headers` (copied into `dist/client`), security headers on `/*`, `immutable` on
+  `/assets/*` only, and `X-Robots-Tag: noindex` on `/build-info.json`, `/404` and `/fr/404`. Rules stack and a repeated
+  header is comma-joined, so never set one header in two rules that match the same path. The
   `headers` Site check holds the expected values; change both together. No `script-src`: see #11 first.
 - **Styles**: `src/styles/app.css` holds the Console tokens (mapped into Tailwind with `@theme inline`) and the fontsource imports.
 
@@ -78,8 +94,9 @@ Agents write **only Placeholders**, never personal Content; the only real value 
   an entry; Not Found has none), `launch.ts`
   (`ALLOW_PLACEHOLDERS`).
 - **Adding a module** (projects, initiatives, stack, influences): a new file `src/content/<thing>.ts` that exports its
-  interface and `export const <thing> = [...] satisfies <Thing>[]`, in file order (never sorted). Import only from
-  `./types.ts` (with the `.ts` extension) and never import `src/paraglide/*` at runtime (`import type` is fine): the Site
+  interface and `export const <thing> = [...] satisfies <Thing>[]`, in file order (never sorted). Import values only
+  from `./types.ts` (with the `.ts` extension); `import type` from the Page registry (`../site/pages.ts`, e.g.
+  `IndexablePageId` in `pages.ts`) is fine. Never import `src/paraglide/*` at runtime (`import type` is fine): the Site
   check and post-build steps load Content under plain Node. No need to touch the other modules.
 - **Rendering**: page bodies show Content through `<Text value={…} />` (plain or Localized strings) and
   `<Prose value={…} />` (Prose fields) from `src/components/`. Both resolve the current Locale and render a Placeholder
@@ -98,8 +115,10 @@ Agents write **only Placeholders**, never personal Content; the only real value 
   `influences.ts` (`influenceDomain(url)` derives the shown domain, host without `www.`; never add a domain field).
   Hooks: `main [data-about-section="bio"|"initiatives"|"stack"|"influences"]` in that order, entries `[data-initiative]`,
   `[data-stack-category]` / `[data-stack-item]`, `[data-influence]` / `[data-influence-domain]`. The `about` check also
-  fails on career wording (CV, résumé, employer, role, education, date ranges) in `main`, title or description, so
-  Placeholder hints must avoid those words too.
+  fails on career wording in `main`, title or description, per Locale: CV, curriculum vitae, English résumé/resume as a
+  document (French "résumé" is a summary and passes), employer phrases (worked at, employé chez, job title, intitulé de
+  poste) and year ranges (`2019–2023`, `2015 - present`). Placeholder hints must avoid those too. Role, career, education
+  and formation are allowed.
 - Projects (`projects.ts`, rendered by `ProjectList`): `main [data-projects] [data-project="<id>"]` on the Projects Page,
   `main [data-featured-projects] [data-project]` on Home (no description there). In an entry: `[data-project-field]`
   (name, year, summary, description), `[data-project-tech] li`, `[data-project-link="<kind>"]`, labelled by the UI String
