@@ -86,6 +86,10 @@ Agents write **only Placeholders**, never personal Content; the only real value 
   `[data-stack-category]` / `[data-stack-item]`, `[data-influence]` / `[data-influence-domain]`. The `about` check also
   fails on career wording (CV, résumé, employer, role, education, date ranges) in `main`, title or description, so
   Placeholder hints must avoid those words too.
+- Projects (`projects.ts`, rendered by `ProjectList`): `main [data-projects] [data-project="<id>"]` on the Projects Page,
+  `main [data-featured-projects] [data-project]` on Home (no description there). In an entry: `[data-project-field]`
+  (name, year, summary, description), `[data-project-tech] li`, `[data-project-link="<kind>"]`, labelled by the UI String
+  `project_link_<kind>`; a Placeholder URL shows the label plus Placeholder text, never an `<a>`.
 
 ## Gotchas
 
