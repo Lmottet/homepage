@@ -10,5 +10,9 @@
   "language_label": "Language",
   "language_heading": "lang",
   "menu_open": "menu",
-  "menu_close": "close"
+  "menu_close": "close",
+  "not_found_title": "Page not found",
+  "not_found_heading": "404: page not found",
+  "not_found_body": "There is nothing at this address.",
+  "not_found_home": "Back to home"
 }

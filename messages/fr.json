@@ -10,5 +10,9 @@
   "language_label": "Langue",
   "language_heading": "langue",
   "menu_open": "menu",
-  "menu_close": "fermer"
+  "menu_close": "fermer",
+  "not_found_title": "Page introuvable",
+  "not_found_heading": "404 : page introuvable",
+  "not_found_body": "Il n’y a rien à cette adresse.",
+  "not_found_home": "Retour à l’accueil"
 }

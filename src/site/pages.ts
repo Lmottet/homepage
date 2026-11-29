@@ -32,9 +32,22 @@ export const pages = [
     indexable: true,
     inNav: true,
   },
+  {
+    // Not Found: prerendered as flat `404.html` / `fr/404.html`, which Workers serve with status 404 for unknown URLs.
+    id: 'notFound',
+    path: '/404',
+    indexable: false,
+    inNav: false,
+  },
 ] as const satisfies readonly PageDefinition[];
 
 export type PageId = (typeof pages)[number]['id'];
+
+/** A Page listed in the nav. */
+export type NavPage = Extract<(typeof pages)[number], { inNav: true }>;
+
+/** The nav Pages, in registry order. */
+export const navPages: readonly NavPage[] = pages.filter((page): page is NavPage => page.inNav);
 
 export interface LocalizedPage {
   page: PageDefinition;

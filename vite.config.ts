@@ -22,7 +22,11 @@ export default defineConfig({
         failOnError: true,
         retryCount: 2,
       },
-      pages: localizedPages().map(({ path }) => ({ path })),
+      // Non-indexable Pages (Not Found) are emitted flat (`fr/404.html`, which Workers' nearest-404 lookup finds, unlike
+      // `fr/404/index.html`) and kept out of the sitemap.
+      pages: localizedPages().map(({ page, path }) =>
+        page.indexable ? { path } : { path, prerender: { outputPath: `${path}.html` }, sitemap: { exclude: true } },
+      ),
     }),
     viteReact(),
     tailwindcss(),
