@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { HTMLElement } from 'node-html-parser';
 
 import { locales, localizePath } from '../../src/site/locales.ts';
-import { pages } from '../../src/site/pages.ts';
+import { pages, type PageDefinition } from '../../src/site/pages.ts';
 import { defineCheck } from '../context.ts';
 
 // Markup hooks (stable attributes, not visual classes):
@@ -18,11 +18,12 @@ function instances(root: HTMLElement, selector: string, path: string): HTMLEleme
 }
 
 export default defineCheck('navigation', ({ site, localizedPages, test }) => {
-  const navPages = pages.filter((page) => page.inNav);
+  const navPages = pages.filter((page: PageDefinition) => page.inNav);
 
   for (const { page, locale, path } of localizedPages) {
     test(`${path} switcher links to the same Page in every Locale`, async () => {
-      const html = (await site.get(path)).html();
+      const response = await site.get(path);
+      const html = response.html();
       for (const switcher of instances(html, '[data-language-switcher]', path)) {
         const links = switcher.querySelectorAll('a');
         assert.deepEqual(
@@ -43,7 +44,8 @@ export default defineCheck('navigation', ({ site, localizedPages, test }) => {
 
     if (!page.inNav) continue;
     test(`${path} nav lists every Page and marks only this one as current`, async () => {
-      const html = (await site.get(path)).html();
+      const response = await site.get(path);
+      const html = response.html();
       for (const nav of instances(html, 'nav[data-nav]', path)) {
         const links = nav.querySelectorAll('a[data-page-id]');
         assert.deepEqual(
@@ -65,7 +67,8 @@ export default defineCheck('navigation', ({ site, localizedPages, test }) => {
 
   // Literal anchor from the ticket, independent of the registry and localizePath.
   test('/fr/projects switcher and nav, written out', async () => {
-    const html = (await site.get('/fr/projects')).html();
+    const response = await site.get('/fr/projects');
+    const html = response.html();
     const switcher = instances(html, '[data-language-switcher]', '/fr/projects')[0];
     assert.deepEqual(
       switcher?.querySelectorAll('a').map((link) => [link.getAttribute('href'), link.getAttribute('hreflang'), link.hasAttribute('aria-current')]),

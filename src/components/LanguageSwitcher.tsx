@@ -4,10 +4,8 @@ import { m } from '../paraglide/messages';
 import { getLocale, locales } from '../paraglide/runtime';
 import { localizePath } from '../site/locales';
 
-/**
- * One plain link per Locale to the current Page in that Locale (a full document load of the prerendered twin).
- * Works on any Page, Not Found included: it localizes the Router's de-localized pathname.
- */
+// One plain link per Locale to the current Page in that Locale (a full document load of the prerendered twin).
+// Works on any Page, Not Found included: it localizes the Router's de-localized pathname.
 export function LanguageSwitcher() {
   const pathname = useLocation({ select: (location) => location.pathname });
   const current = getLocale();

@@ -13,12 +13,10 @@ function OwnerName() {
   return <span className='font-semibold text-strong lowercase'>{OWNER_NAME}</span>;
 }
 
-/**
- * The Console shell (variant A) around every Page, Not Found included.
- * Desktop (`md` and up): a 240px sticky sidebar with name, prompt line, nav and, at its foot, the language switcher.
- * Below `md`: a top bar whose "menu" opens the nav and switcher (a `<details>`, so it works without JavaScript).
- * `menuExtra` is the slot for content the mobile menu also carries (socials, #34).
- */
+// The Console shell (variant A) around every Page, Not Found included.
+// Desktop (`md` and up): a 240px sticky sidebar with name, prompt line, nav and, at its foot, the language switcher.
+// Below `md`: a top bar whose "menu" opens the nav and switcher (a `<details>`, so it works without JavaScript).
+// `menuExtra` is the slot for content the mobile menu also carries (socials, #34).
 export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNode; menuExtra?: ReactNode }>) {
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
