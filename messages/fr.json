@@ -1,7 +1,10 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "projects_stub": "Les projets arrivent bientôt.",
-  "about_stub": "Cette page arrive bientôt.",
+  "about_bio_heading": "Bio",
+  "about_initiatives_heading": "Initiatives",
+  "about_stack_heading": "Stack",
+  "about_influences_heading": "Influences",
   "nav_home": "Accueil",
   "nav_projects": "Projets",
   "nav_about": "À propos",

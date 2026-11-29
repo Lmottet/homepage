@@ -80,6 +80,12 @@ Agents write **only Placeholders**, never personal Content; the only real value 
   `false` and the count is above zero.
 - Site check hooks used by Home: `h1`, `main [data-profile="headline"|"short-bio"]`, `main [data-socials] [data-social]`.
   Socials also render in the sidebar foot and mobile menu (`SiteLayout`'s `menuExtra`, set in `__root.tsx`).
+- About (#36): modules `initiatives.ts` (no org, role or date fields; `about.type-test.ts` proves it), `stack.ts`,
+  `influences.ts` (`influenceDomain(url)` derives the shown domain, host without `www.`; never add a domain field).
+  Hooks: `main [data-about-section="bio"|"initiatives"|"stack"|"influences"]` in that order, entries `[data-initiative]`,
+  `[data-stack-category]` / `[data-stack-item]`, `[data-influence]` / `[data-influence-domain]`. The `about` check also
+  fails on career wording (CV, résumé, employer, role, education, date ranges) in `main`, title or description, so
+  Placeholder hints must avoid those words too.
 
 ## Gotchas
 
