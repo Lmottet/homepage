@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { defineCheck } from '../context.ts';
+import { servedTextResponses } from '../expected.ts';
 
 // No email address is ever published, not even obfuscated as a mailto: link.
 const LOCAL_PART_END = /[\w%+-]$/;
@@ -17,18 +18,7 @@ function emailShaped(text: string): string[] {
 }
 
 export default defineCheck('no-email', ({ site, localizedPages, test }) => {
-  // Every Localized Page, both Not Found responses and the build info. Append new served files (robots.txt, llms.txt) here.
-  const paths = [
-    ...localizedPages.map(({ path }) => path),
-    '/no-such-page',
-    '/fr/no-such-page',
-    '/build-info.json',
-    '/robots.txt',
-    '/sitemap.xml',
-    '/llms.txt',
-    '/fr/llms.txt',
-  ];
-  for (const path of paths) {
+  for (const [path] of servedTextResponses(localizedPages)) {
     test(`${path} response contains no mailto: and no email address`, async () => {
       const { body } = await site.get(path);
       assert.ok(!body.toLowerCase().includes('mailto:'), `mailto: on ${path}`);

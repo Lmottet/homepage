@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { HTMLElement } from 'node-html-parser';
 
 import { locales, localizePath } from '../../src/site/locales.ts';
-import { pages, type PageDefinition } from '../../src/site/pages.ts';
+import { navPages } from '../../src/site/pages.ts';
 import { defineCheck } from '../context.ts';
 
 // Markup hooks (stable attributes, not visual classes):
@@ -18,8 +18,6 @@ function instances(root: HTMLElement, selector: string, path: string): HTMLEleme
 }
 
 export default defineCheck('navigation', ({ site, localizedPages, test }) => {
-  const navPages = pages.filter((page: PageDefinition) => page.inNav);
-
   for (const { page, locale, path } of localizedPages) {
     test(`${path} switcher links to the same Page in every Locale`, async () => {
       const response = await site.get(path);
