@@ -89,6 +89,10 @@ Agents write **only Placeholders**, never personal Content; the only real value 
   `false` and the count is above zero.
 - Site check hooks used by Home: `h1`, `main [data-profile="headline"|"short-bio"]`, `main [data-socials] [data-social]`.
   Socials also render in the sidebar foot and mobile menu (`SiteLayout`'s `menuExtra`, set in `__root.tsx`).
+- Projects (`projects.ts`, rendered by `ProjectList`): `main [data-projects] [data-project="<id>"]` on the Projects Page,
+  `main [data-featured-projects] [data-project]` on Home (no description there). In an entry: `[data-project-field]`
+  (name, year, summary, description), `[data-project-tech] li`, `[data-project-link="<kind>"]`, labelled by the UI String
+  `project_link_<kind>`; a Placeholder URL shows the label plus Placeholder text, never an `<a>`.
 
 ## Gotchas
 

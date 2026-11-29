@@ -1,6 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "projects_stub": "Projects are coming soon.",
   "about_stub": "This page is coming soon.",
   "nav_home": "Home",
   "nav_projects": "Projects",
@@ -15,5 +14,12 @@
   "not_found_title": "Page not found",
   "not_found_heading": "404: page not found",
   "not_found_body": "There is nothing at this address.",
-  "not_found_home": "Back to home"
+  "not_found_home": "Back to home",
+  "projects_heading": "Projects",
+  "featured_projects_heading": "Featured projects",
+  "project_tech_label": "Tech",
+  "project_links_label": "Links",
+  "project_link_repo": "repo",
+  "project_link_live": "live",
+  "project_link_article": "article"
 }

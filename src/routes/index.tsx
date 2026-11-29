@@ -1,8 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { ProjectList } from '../components/ProjectList';
 import { Socials } from '../components/Socials';
 import { Text } from '../components/Text';
 import { profile } from '../content/profile';
+import { projects } from '../content/projects';
 import { m } from '../paraglide/messages';
 
 export const Route = createFileRoute('/')({
@@ -23,6 +25,13 @@ function Home() {
         <p data-profile='short-bio' className='m-0'>
           <Text value={profile.shortBio} />
         </p>
+      </section>
+
+      <section aria-labelledby='home-featured-projects'>
+        <h2 id='home-featured-projects' className='mb-6 border-b border-line pb-2 text-[0.8em] font-semibold tracking-label uppercase'>
+          {m.featured_projects_heading()}
+        </h2>
+        <ProjectList projects={projects.filter((project) => project.featured)} featured />
       </section>
 
       <section aria-labelledby='home-socials'>
