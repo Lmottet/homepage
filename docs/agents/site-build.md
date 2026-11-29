@@ -21,7 +21,7 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
   against `siteUrl` (the Site URL), never against `site.baseUrl` (the origin under test).
 - **Page registry**: `src/site/pages.ts`, one entry per Page. Prerender pages, and the Site check's `localizedPages`, are
   derived from it. Add fields to `PageDefinition` as needed.
-  A Page also needs: a route file in `src/routes/`, and (if `inNav`) a label in `src/components/page-labels.ts`
+  A Page also needs: a route file in `src/routes/`, a `pageMeta` entry in `src/content/pages.ts`, and (if `inNav`) a label in `src/components/page-labels.ts`
   (`tsc` fails until it exists; `navPages` in `pages.ts` is the typed nav subset). `inNav` is required: the Not Found
   Page (#33) sets it to `false`, and the `canonical` check skips non-indexable Pages.
 - **Layout** (`src/components/`): `SiteLayout` (sidebar from `md` up, `<details>` top-bar menu below, no JS needed) wraps
@@ -70,9 +70,11 @@ Agents write **only Placeholders**, never personal Content; the only real value 
   A Placeholder `Url` renders no link. `renderProse` (`src/components/render-prose.ts`, plain `.ts`) is the renderer:
   blank line = paragraph, `- ` lines = list, `[text](url)` (http(s) or site-relative only), `**strong**`, `*em*`; raw
   HTML is escaped. Meta tags (#37) render `[placeholder] <hint>`; JSON-LD and `llms.txt` omit Placeholders.
+  `<Prose>` emits block elements (`<p>`, `<ul>`): never put it inside a `<p>`.
 - **Launch gate**: `ALLOW_PLACEHOLDERS` (`src/content/launch.ts`) is published by the post-build step `build-info.ts`
   as `/build-info.json`. The `placeholders` check reads it from the served Site (fails if missing), always prints the
-  `data-placeholder` count, and fails when it is `false` and the count is above zero.
+  count (`data-placeholder` elements plus `<title>`/`meta[content]` containing `[placeholder]`), and fails when it is
+  `false` and the count is above zero.
 - Site check hooks used by Home: `h1`, `main [data-profile="headline"|"short-bio"]`, `main [data-socials] [data-social]`.
   Socials also render in the sidebar foot and mobile menu (`SiteLayout`'s `menuExtra`, set in `__root.tsx`).
 

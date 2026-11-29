@@ -12,7 +12,13 @@ export default defineCheck('placeholders', ({ site, localizedPages, test }) => {
     const perPage: string[] = [];
     for (const { path } of localizedPages) {
       const response = await site.get(path);
-      const count = response.html().querySelectorAll('[data-placeholder]').length;
+      const html = response.html();
+      // Page body: `data-placeholder` elements. Head (title, meta content): the `[placeholder] <hint>` form.
+      const head = [
+        html.querySelector('title')?.text ?? '',
+        ...html.querySelectorAll('meta[content]').map((meta) => meta.getAttribute('content') ?? ''),
+      ];
+      const count = html.querySelectorAll('[data-placeholder]').length + head.filter((text) => text.includes('[placeholder]')).length;
       total += count;
       perPage.push(`${path}: ${count}`);
     }

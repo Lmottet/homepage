@@ -40,4 +40,4 @@ export function localize<T>(value: Localized<T>, locale: Locale): T | Placeholde
   return isPlaceholder(value) ? value : value[locale];
 }
 
-export { type Locale } from '../paraglide/runtime.js';
+export type { Locale } from '../paraglide/runtime.js';
