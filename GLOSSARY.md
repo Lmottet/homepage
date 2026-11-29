@@ -2,7 +2,7 @@
 
 **Site**: the public personal profile/portfolio of its owner, served at one canonical origin (the **Site URL**).
 
-**Locale**: a language the Site is published in (`en`, `fr`, `de`). Every Page exists in every Locale.
+**Locale**: a language the Site is published in (`en`, `fr`). Every Page exists in every Locale.
 
 **Default Locale**: the Locale whose Pages have no locale prefix in their path (`en`). Other Locales are prefixed (`/fr/...`). Visitors are never redirected based on browser language.
 
