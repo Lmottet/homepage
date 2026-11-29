@@ -47,6 +47,9 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
 - **Paraglide options**: `project.inlang/paraglide.config.ts`, read by both the CLI and the Vite plugin.
 - **Post-build step** (robots.txt, llms.txt, …) = one file in `scripts/post-build/steps/`, default-exporting
   `(clientDirectory) => void | Promise<void>`. Steps run in file-name order after `vite build`.
+- **Headers** (#39): `public/_headers` (copied into `dist/client`), two rules: security headers on `/*`, `immutable`
+  on `/assets/*` only. Rules stack and a repeated header is comma-joined, so set each header in one rule only. The
+  `headers` Site check holds the expected values; change both together. No `script-src`: see #11 first.
 - **Styles**: `src/styles/app.css` holds the Console tokens (mapped into Tailwind with `@theme inline`) and the fontsource imports.
 
 ## Content foundation
