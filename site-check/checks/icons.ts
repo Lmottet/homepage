@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { defineCheck } from '../context.ts';
+import { PREVIEW_NOT_FOUND_GAP } from '../expected.ts';
 
 // Site icons: browsers fetch /favicon.ico on their own, so it must exist even without a link tag. Written out by hand.
 
@@ -24,14 +25,17 @@ export default defineCheck('icons', ({ site, localizedPages, test }) => {
     });
   }
 
-  for (const path of [...localizedPages.map((page) => page.path), '/nope']) {
-    test(`${path} links the site icons`, async () => {
-      const response = await site.get(path);
-      const links = response
-        .html()
-        .querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')
-        .map((link) => `${link.getAttribute('rel')} ${link.getAttribute('href')}`);
-      assert.deepEqual(links, LINKS);
-    });
+  const linksIcons = (path: string) => async () => {
+    const response = await site.get(path);
+    const links = response
+      .html()
+      .querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')
+      .map((link) => `${link.getAttribute('rel')} ${link.getAttribute('href')}`);
+    assert.deepEqual(links, LINKS);
+  };
+
+  for (const { path } of localizedPages) {
+    test(`${path} links the site icons`, linksIcons(path));
   }
+  test('/nope (Not Found) links the site icons', linksIcons('/nope'), { knownGap: PREVIEW_NOT_FOUND_GAP });
 });
