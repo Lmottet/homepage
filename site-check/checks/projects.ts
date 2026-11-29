@@ -2,10 +2,9 @@ import assert from 'node:assert/strict';
 
 import type { HTMLElement } from 'node-html-parser';
 
-import en from '../../messages/en.json' with { type: 'json' };
-import fr from '../../messages/fr.json' with { type: 'json' };
 import { projects, type Project } from '../../src/content/projects.ts';
 import { isPlaceholder, localize, type Locale } from '../../src/content/types.ts';
+import { uiStrings } from '../../src/site/ui-strings.ts';
 import { assertShows, exactlyOne, isMarked, shownText } from '../assertions.ts';
 import { defineCheck, type SiteClient } from '../context.ts';
 
@@ -14,7 +13,6 @@ import { defineCheck, type SiteClient } from '../context.ts';
 //   Home:          <main> … <ul data-featured-projects><li data-project="<id>">…</li></ul>
 //   in an entry:   [data-project-field="name"|"year"|"summary"], [data-project-tech] li, [data-project-link="<kind>"]
 // A Placeholder renders as an element with `data-placeholder` whose text is its hint; a Placeholder link URL renders no <a>.
-const MESSAGES: Record<string, Record<string, string>> = { en, fr };
 
 function assertEntries(list: HTMLElement, expected: readonly Project[], locale: Locale, path: string): void {
   const entries = list.querySelectorAll('[data-project]');
@@ -23,8 +21,7 @@ function assertEntries(list: HTMLElement, expected: readonly Project[], locale: 
     expected.map((project) => project.id),
     `Project entries on ${path}, in file order`,
   );
-  const messages = MESSAGES[locale];
-  assert.ok(messages, `UI Strings for ${locale}`);
+  const messages = uiStrings[locale];
   for (const [index, project] of expected.entries()) {
     const entry = entries[index];
     assert.ok(entry);
