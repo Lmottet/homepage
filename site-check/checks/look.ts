@@ -33,7 +33,9 @@ export default defineCheck('look', ({ site, localizedPages, test }) => {
     test(`${path} loads no external resource`, async () => {
       const response = await site.get(path);
       const html = response.html();
-      const external = [...html.querySelectorAll('link[href]'), ...html.querySelectorAll('script[src]')]
+      // canonical and hreflang links are absolute on the Site URL but load nothing.
+      const loaded = html.querySelectorAll('link[href]').filter((link) => !['canonical', 'alternate'].includes(link.getAttribute('rel') ?? ''));
+      const external = [...loaded, ...html.querySelectorAll('script[src]')]
         .map((element) => element.getAttribute('href') ?? element.getAttribute('src') ?? '')
         .filter((url) => isExternal(url));
       assert.deepEqual(external, [], `external resources on ${path}`);

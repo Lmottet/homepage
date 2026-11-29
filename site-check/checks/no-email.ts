@@ -18,7 +18,7 @@ function emailShaped(text: string): string[] {
 
 export default defineCheck('no-email', ({ site, localizedPages, test }) => {
   // Every Localized Page, both Not Found responses and the build info. Append new served files (robots.txt, llms.txt) here.
-  const paths = [...localizedPages.map(({ path }) => path), '/no-such-page', '/fr/no-such-page', '/build-info.json'];
+  const paths = [...localizedPages.map(({ path }) => path), '/no-such-page', '/fr/no-such-page', '/build-info.json', '/robots.txt', '/sitemap.xml'];
   for (const path of paths) {
     test(`${path} response contains no mailto: and no email address`, async () => {
       const { body } = await site.get(path);

@@ -21,7 +21,7 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
   against `siteUrl` (the Site URL), never against `site.baseUrl` (the origin under test).
 - **Page registry**: `src/site/pages.ts`, one entry per Page. Prerender pages, and the Site check's `localizedPages`, are
   derived from it. Add fields to `PageDefinition` as needed.
-  A Page also needs: a route file in `src/routes/`, a `pageMeta` entry in `src/content/pages.ts`, and (if `inNav`) a label in `src/components/page-labels.ts`
+  A Page also needs: a route file in `src/routes/` whose route id equals its registry `path`, a `pageMeta` entry in `src/content/pages.ts` (indexable Pages), and (if `inNav`) a label in `src/components/page-labels.ts`
   (`tsc` fails until it exists; `navPages` in `pages.ts` is the typed nav subset). `inNav` is required: the Not Found
   Page (#33) sets it to `false`, and the `canonical` check skips non-indexable Pages.
 - **Layout** (`src/components/`): `SiteLayout` (sidebar from `md` up, `<details>` top-bar menu below, no JS needed) wraps
@@ -36,11 +36,19 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
   200 for `/404` and `/fr/404` only, so the prerenderer accepts it; `vite.config.ts` emits non-indexable Pages flat
   (`outputPath: '/fr/404.html'`; the nearest-404 lookup never finds `fr/404/index.html`) and excludes them from the sitemap.
   Anything that differs between the two renders is a React #418: key off `isNotFoundPage(matches)`, never the URL. Its
-  head tags (title, `noindex`) therefore come from the **root** `head`; head work (#37) must keep doing that for Not
-  Found, and must not add a `/404` route (its Match wrapper alone breaks hydration). The switcher links to `/404` and
+  head tags (title = UI String `not_found_title`, `noindex`, no canonical/hreflang/OG) therefore come from the **root**
+  `head`. Never add a `/404` route (its Match wrapper alone breaks hydration). The switcher links to `/404` and
   `/fr/404` on it. The Site check is HTTP-only: check hydration by hand (open `/fr/nope` in a browser, read the console).
 - **Content** (`src/content/`): see "Content foundation" below. The owner's name is `profile.name`.
-- **Site URL**: `src/site/config.ts` (`SITE_URL`).
+- **Site URL**: `src/site/config.ts` (`SITE_URL`). Build absolute URLs with `src/site/urls.ts` (`absoluteUrl`,
+  `canonicalUrl`, `alternates`), which loads under plain Node (no Content, no Paraglide).
+- **Head tags** (#37): `src/site/head.ts` (`pageHead`), called from the **root** `head` for the leaf match's route id, so
+  route files carry no head code. Title and description from `pageMeta`, OG + `twitter:card`, canonical, hreflang
+  `en`/`fr`/`x-default`. The default OG image is `public/og.png` (`OG_IMAGE` in `config.ts`): unhashed, never under
+  `/assets/`; the owner replaces the file in place.
+- **Crawl files** (#37): `sitemap.xml` is Start's built-in sitemap (`sitemap.host` + per-page `alternateRefs` in
+  `vite.config.ts`); `robots.txt` is the post-build step `robots.ts`. Checks: `head`, `crawl-files`, `hygiene`
+  (no `localhost`/`127.0.0.1`: append new served text files there and in `no-email`).
 - **Locales**: `project.inlang/settings.json`. `src/site/locales.ts` reads it and must never import `src/paraglide/*`,
   because `vite.config.ts` and the Site check load it before any compile.
 - **UI Strings**: `messages/en.json` and `messages/fr.json`. A key missing from `fr` fails `i18n:check`.
@@ -61,7 +69,8 @@ Agents write **only Placeholders**, never personal Content; the only real value 
   per Locale, each may be a Placeholder, or a whole-field Placeholder; a missing Locale fails `tsc`), `Prose`, `Url`, and
   `localize(value, locale)`. `types.type-test.ts` holds the expected-error type tests.
 - Modules so far: `profile.ts` (name, headline, short bio, bio, socials), `pages.ts` (`pageMeta`: title and description
-  per Page id, `satisfies Record<PageId, PageMeta>`, so a new Page fails `tsc` until it has an entry), `launch.ts`
+  per indexable Page id, `satisfies Record<IndexablePageId, PageMeta>`, so a new indexable Page fails `tsc` until it has
+  an entry; Not Found has none), `launch.ts`
   (`ALLOW_PLACEHOLDERS`).
 - **Adding a module** (projects, initiatives, stack, influences): a new file `src/content/<thing>.ts` that exports its
   interface and `export const <thing> = [...] satisfies <Thing>[]`, in file order (never sorted). Import only from

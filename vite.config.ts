@@ -5,7 +5,9 @@ import tailwindcss from '@tailwindcss/vite';
 import viteReact from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+import { SITE_URL } from './src/site/config.ts';
 import { localizedPages } from './src/site/pages.ts';
+import { alternates } from './src/site/urls.ts';
 
 export default defineConfig({
   // The prerenderer fetches from a local preview server; IPv4 avoids sporadic ::1 timeouts on Windows.
@@ -22,10 +24,15 @@ export default defineConfig({
         failOnError: true,
         retryCount: 2,
       },
+      // Built-in sitemap: one entry per indexable Localized Page, with its hreflang alternates. `pages.json`, which this
+      // also writes, is removed by a post-build step.
+      sitemap: { enabled: true, host: SITE_URL },
       // Non-indexable Pages (Not Found) are emitted flat (`fr/404.html`, which Workers' nearest-404 lookup finds, unlike
       // `fr/404/index.html`) and kept out of the sitemap.
       pages: localizedPages().map(({ page, path }) =>
-        page.indexable ? { path } : { path, prerender: { outputPath: `${path}.html` }, sitemap: { exclude: true } },
+        page.indexable
+          ? { path, sitemap: { alternateRefs: alternates(page.path) } }
+          : { path, prerender: { outputPath: `${path}.html` }, sitemap: { exclude: true } },
       ),
     }),
     viteReact(),
