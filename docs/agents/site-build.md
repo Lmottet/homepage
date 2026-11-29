@@ -47,4 +47,13 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
 ## CI
 
 `.github/workflows/deploy.yml`, job `check` (no secrets). It uploads `dist/client` as the artifact **`site`**, which the
-preview and deploy jobs (#31) download instead of rebuilding.
+`preview` and `deploy` jobs download instead of rebuilding.
+
+- `preview` (same-repo, non-Dependabot PRs): `wrangler preview --name pr-<N>`, Site check against this run's deployment
+  URL, one sticky PR comment. URLs come from wrangler's ND-JSON output file (`type: "preview"`, `preview_urls[0]` and
+  `deployment_urls[0]`), never from `--json` on stdout.
+- `deploy` (`main` push or `workflow_dispatch` on `main`): `wrangler deploy`, then the Site check against production.
+- `cleanup` (PR closed): `wrangler preview delete`.
+- Cloudflare secrets go on the wrangler step's `env:` only. Never give wrangler (or wrangler-action) a GitHub token.
+- Every action is pinned by SHA with a version comment; Dependabot (`.github/dependabot.yml`) bumps them and npm.
+- Lint the workflow with actionlint (shellcheck on PATH) after editing it.
