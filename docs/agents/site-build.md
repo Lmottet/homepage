@@ -38,6 +38,8 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
 - Tailwind must not scan `dist/` (`@source not` in `app.css`). If it does, the client and SSR builds hash the CSS
   differently and the prerendered HTML links a stylesheet that does not exist. The `look` check catches it.
 - pnpm 12 blocks dependency build scripts unless listed under `allowBuilds` in `pnpm-workspace.yaml`.
+- The pre-commit hook runs `lint-staged --no-stash`: worktrees share one stash stack, so lint-staged must not push backups to it.
+- Node is pinned in `.node-version` (24, read by CI's `pnpm/setup`); `engines` is only a floor so newer local Node still works.
 - `husky` sets `core.hooksPath` in the shared `.git/config`, so it also applies to other worktrees.
 - Node runs the `.ts` scripts directly (type stripping): use erasable syntax only and `.ts` extensions in relative imports
   of files that Node loads.
