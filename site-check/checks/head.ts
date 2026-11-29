@@ -8,18 +8,20 @@ import { SITE } from '../expected.ts';
 
 interface Expected {
   path: string;
+  /** `og:locale` (language_TERRITORY); `og:locale:alternate` lists the other Locale's. */
+  ogLocale: 'en_US' | 'fr_FR';
   canonical: string;
   en: string;
   fr: string;
 }
 
 const INDEXABLE: readonly Expected[] = [
-  { path: '/', canonical: `${SITE}/`, en: `${SITE}/`, fr: `${SITE}/fr` },
-  { path: '/fr', canonical: `${SITE}/fr`, en: `${SITE}/`, fr: `${SITE}/fr` },
-  { path: '/projects', canonical: `${SITE}/projects`, en: `${SITE}/projects`, fr: `${SITE}/fr/projects` },
-  { path: '/fr/projects', canonical: `${SITE}/fr/projects`, en: `${SITE}/projects`, fr: `${SITE}/fr/projects` },
-  { path: '/about', canonical: `${SITE}/about`, en: `${SITE}/about`, fr: `${SITE}/fr/about` },
-  { path: '/fr/about', canonical: `${SITE}/fr/about`, en: `${SITE}/about`, fr: `${SITE}/fr/about` },
+  { path: '/', ogLocale: 'en_US', canonical: `${SITE}/`, en: `${SITE}/`, fr: `${SITE}/fr` },
+  { path: '/fr', ogLocale: 'fr_FR', canonical: `${SITE}/fr`, en: `${SITE}/`, fr: `${SITE}/fr` },
+  { path: '/projects', ogLocale: 'en_US', canonical: `${SITE}/projects`, en: `${SITE}/projects`, fr: `${SITE}/fr/projects` },
+  { path: '/fr/projects', ogLocale: 'fr_FR', canonical: `${SITE}/fr/projects`, en: `${SITE}/projects`, fr: `${SITE}/fr/projects` },
+  { path: '/about', ogLocale: 'en_US', canonical: `${SITE}/about`, en: `${SITE}/about`, fr: `${SITE}/fr/about` },
+  { path: '/fr/about', ogLocale: 'fr_FR', canonical: `${SITE}/fr/about`, en: `${SITE}/about`, fr: `${SITE}/fr/about` },
 ];
 
 export default defineCheck('head', ({ site, siteUrl, test }) => {
@@ -32,7 +34,7 @@ export default defineCheck('head', ({ site, siteUrl, test }) => {
     assert.equal(siteUrl, SITE);
   });
 
-  for (const { path, canonical, en, fr } of INDEXABLE) {
+  for (const { path, ogLocale, canonical, en, fr } of INDEXABLE) {
     test(`${path} has one title, a description, OG and Twitter tags`, async () => {
       const html = await htmlOf(path);
       const titles = html.querySelectorAll('title');
@@ -52,6 +54,8 @@ export default defineCheck('head', ({ site, siteUrl, test }) => {
       const image = meta('meta[property="og:image"]');
       assert.ok(image.startsWith(`${SITE}/`), `og:image on ${path} is not absolute on ${SITE}: ${image}`);
       assert.ok(meta('meta[name="twitter:card"]'), `twitter:card on ${path}`);
+      assert.equal(meta('meta[property="og:locale"]'), ogLocale, `og:locale on ${path}`);
+      assert.equal(meta('meta[property="og:locale:alternate"]'), ogLocale === 'en_US' ? 'fr_FR' : 'en_US', `og:locale:alternate on ${path}`);
     });
 
     test(`${path} has the canonical ${canonical}`, async () => {

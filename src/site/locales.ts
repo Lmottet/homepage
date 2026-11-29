@@ -17,6 +17,9 @@ if (settingsBaseLocale === undefined || settings.locales.join(',') !== LOCALES.j
 export const locales: readonly Locale[] = LOCALES;
 export const baseLocale: Locale = settingsBaseLocale;
 
+/** Open Graph locale (`language_TERRITORY`) of each Locale, for `og:locale` and `og:locale:alternate`. */
+export const ogLocales: Readonly<Record<Locale, string>> = { en: 'en_US', fr: 'fr_FR' };
+
 /** `/` stays `/` for the Default Locale and becomes `/fr` (never `/fr/`) for the others. */
 export function localizePath(path: string, locale: string): string {
   if (locale === baseLocale) return path;

@@ -5,6 +5,7 @@ import { profile } from '../content/profile.ts';
 import { isPlaceholder, localize, type Locale, type Localized } from '../content/types.ts';
 import { OG_IMAGE } from './config.ts';
 import { jsonLd } from './discovery.ts';
+import { locales, ogLocales } from './locales.ts';
 import { pages, type IndexablePage } from './pages.ts';
 import { absoluteUrl, alternates, canonicalUrl } from './urls.ts';
 
@@ -31,7 +32,8 @@ export function pageHead(page: IndexablePage, locale: Locale) {
       { name: 'description', content: description },
       { property: 'og:type', content: 'website' },
       { property: 'og:site_name', content: profile.name },
-      { property: 'og:locale', content: locale },
+      { property: 'og:locale', content: ogLocales[locale] },
+      ...locales.filter((other) => other !== locale).map((other) => ({ property: 'og:locale:alternate', content: ogLocales[other] })),
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
       { property: 'og:url', content: url },
