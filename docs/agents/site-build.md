@@ -21,6 +21,16 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
   against `siteUrl` (the Site URL), never against `site.baseUrl` (the origin under test).
 - **Page registry**: `src/site/pages.ts`, one entry per Page. Prerender pages, and the Site check's `localizedPages`, are
   derived from it. Add fields to `PageDefinition` as needed.
+  A Page also needs: a route file in `src/routes/`, and (if `inNav`) a label in `src/components/page-labels.ts`
+  (`tsc` fails until it exists). `inNav` is required: the Not Found Page (#33) sets it to `false`, and the `canonical`
+  check skips non-indexable Pages.
+- **Layout** (`src/components/`): `SiteLayout` (sidebar from `md` up, `<details>` top-bar menu below, no JS needed) wraps
+  every route through the root route's `component`, so a root `notFoundComponent` renders inside it with nav and
+  switcher. `MainNav` and `LanguageSwitcher` are rendered twice (sidebar + menu); the Site check selects them by
+  `nav[data-nav] a[data-page-id]` and `[data-language-switcher] a[hreflang]` and checks every instance.
+  `SiteLayout`'s `menuExtra` prop is the slot for the socials in the mobile menu (#34).
+  `LanguageSwitcher` localizes the Router's de-localized pathname with `localizePath`, so it works on any path.
+- **Owner name**: `OWNER_NAME` in `src/site/config.ts` is temporary; the profile Content module (#34) should replace it.
 - **Site URL**: `src/site/config.ts` (`SITE_URL`).
 - **Locales**: `project.inlang/settings.json`. `src/site/locales.ts` reads it and must never import `src/paraglide/*`,
   because `vite.config.ts` and the Site check load it before any compile.
@@ -37,6 +47,11 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
 - `src/paraglide/` is generated and git-ignored; run `pnpm run paraglide` after a fresh clone before lint or tsc.
 - Tailwind must not scan `dist/` (`@source not` in `app.css`). If it does, the client and SSR builds hash the CSS
   differently and the prerendered HTML links a stylesheet that does not exist. The `look` check catches it.
+- Paraglide `trailingSlash: 'never'` (in `paraglide.config.ts`) is required: without it, `localizeUrl('/')` in `fr` gives
+  `/fr/`, so every `<Link>` to Home on French Pages pointed at a 307. Build Locale paths with `localizePath`
+  (`src/site/locales.ts`) rather than Paraglide's `localizeHref` in head/sitemap/llms.txt code.
+- TanStack `<Link>` matches fuzzily by default (`/` is active everywhere): pass `activeOptions={{ exact: true }}`.
+- `inlang check` runs every rule, including unused messages, and only sees static `m.key()` calls (never `m[key]()`).
 - pnpm 12 blocks dependency build scripts unless listed under `allowBuilds` in `pnpm-workspace.yaml`.
 - The pre-commit hook runs `lint-staged --no-stash`: worktrees share one stash stack, so lint-staged must not push backups to it.
 - Node is pinned in `.node-version` (24, read by CI's `pnpm/setup`); `engines` is only a floor so newer local Node still works.

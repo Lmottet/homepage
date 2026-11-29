@@ -7,9 +7,5 @@ export const Route = createFileRoute('/')({
 });
 
 function Home() {
-  return (
-    <main className='mx-auto max-w-prose px-4 py-12'>
-      <p>{m.home_stub()}</p>
-    </main>
-  );
+  return <p>{m.home_stub()}</p>;
 }

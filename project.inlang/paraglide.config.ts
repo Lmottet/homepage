@@ -6,5 +6,7 @@ export default defineConfig({
   // The URL decides the Locale, then the Default Locale. No cookie or browser-language strategy: never redirect.
   strategy: ['url', 'baseLocale'],
   outputStructure: 'message-modules',
+  // Agrees with Router `trailingSlash: 'never'` and Workers `drop-trailing-slash`: without it, localizing `/` gives `/fr/`.
+  trailingSlash: 'never',
   emitTsDeclarations: true,
 });

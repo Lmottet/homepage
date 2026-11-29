@@ -1,4 +1,14 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "home_stub": "This site is under construction."
+  "home_stub": "This site is under construction.",
+  "projects_stub": "Projects are coming soon.",
+  "about_stub": "This page is coming soon.",
+  "nav_home": "Home",
+  "nav_projects": "Projects",
+  "nav_about": "About",
+  "nav_label": "Main",
+  "language_label": "Language",
+  "language_heading": "lang",
+  "menu_open": "menu",
+  "menu_close": "close"
 }

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router';
+import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
 
+import { SiteLayout } from '../components/SiteLayout';
 import { getLocale } from '../paraglide/runtime';
 import appCss from '../styles/app.css?url';
 
@@ -12,6 +13,7 @@ export const Route = createRootRoute({
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
   shellComponent: RootDocument,
+  component: RootLayout,
 });
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
@@ -25,5 +27,14 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
         <Scripts />
       </body>
     </html>
+  );
+}
+
+/** Every Page renders inside the Console layout (sidebar or top bar, nav, language switcher). */
+function RootLayout() {
+  return (
+    <SiteLayout>
+      <Outlet />
+    </SiteLayout>
   );
 }

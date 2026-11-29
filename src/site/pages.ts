@@ -9,6 +9,8 @@ export interface PageDefinition {
   path: string;
   /** Indexable Pages get canonical/hreflang and a sitemap entry. */
   indexable: boolean;
+  /** Listed in the nav (sidebar and mobile menu), in registry order. Needs a label in `src/components/page-labels.ts`. */
+  inNav: boolean;
 }
 
 export const pages = [
@@ -16,6 +18,19 @@ export const pages = [
     id: 'home',
     path: '/',
     indexable: true,
+    inNav: true,
+  },
+  {
+    id: 'projects',
+    path: '/projects',
+    indexable: true,
+    inNav: true,
+  },
+  {
+    id: 'about',
+    path: '/about',
+    indexable: true,
+    inNav: true,
   },
 ] as const satisfies readonly PageDefinition[];
 
