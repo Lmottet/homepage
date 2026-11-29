@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+
+# Never `pull_request_target`: PR code must never run with secrets.
+permissions:
+  contents: read
+
+jobs:
+  # No secrets: fork and Dependabot PRs get the full gate.
+  check:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: check-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # pnpm from `packageManager`; installs with --frozen-lockfile (require-lockfile).
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      - name: Paraglide compile
+        run: pnpm run paraglide
+      - name: Prettier
+        run: pnpm run format:check
+      - name: ESLint
+        run: pnpm run lint
+      - name: Type-check
+        run: pnpm run typecheck
+      - name: inlang check
+        run: pnpm run i18n:check
+      - name: Build
+        run: pnpm run build
+      - name: Site check (wrangler dev)
+        run: pnpm run site-check:dev
+      - name: Upload build output
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist/client
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
