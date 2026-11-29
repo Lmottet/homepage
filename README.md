@@ -67,8 +67,8 @@ All personal Content is in typed modules in `src/content/`, one per thing. Lists
   item, `[text](https://…)` is a link, `*em*` and `**strong**`. Raw HTML is shown as text.
 - Per-Page titles and descriptions are in `src/content/pages.ts`.
 - The default share image is `public/og.png` (1200 × 630). Replace the file in place; its URL never changes.
-- The About Page must read as a profile, not a CV: the `about` Site check fails on career wording (CV, résumé, employer,
-  role, education, date ranges) in its text, title or description. Never publish an email address: the `no-email`
+- The About Page must read as a profile, not a CV: the `about` Site check fails on career wording (CV, English résumé,
+  employer phrases such as "worked at" or "job title", year ranges) in its text, title or description. Never publish an email address: the `no-email`
   check fails on any.
 
 ### `ALLOW_PLACEHOLDERS`
