@@ -136,22 +136,22 @@ A manual redeploy of `main`: GitHub → Actions → CI → Run workflow (branch 
 
 Do these in order. Never commit or paste into an issue a token, an account ID or an email address.
 
-1. **API token.** Cloudflare dashboard → My Profile → API Tokens → Create Token → template **Edit Cloudflare Workers** →
-   Account Resources: this account only; Zone Resources: the `lionelmottet.dev` zone only → Continue to summary →
-   Create Token. Copy it once.
+1. **API token.** Cloudflare dashboard → My Profile → API Tokens → Create Token → template **Edit Cloudflare Workers** → Use
+   template → limit the account resources to this account and the zone resources to the `lionelmottet.dev` zone →
+   Continue to summary → Create Token. Copy it once.
 2. **Repository secrets.** GitHub → the repo → Settings → Secrets and variables → Actions → Secrets → New repository
-   secret: `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (Cloudflare dashboard → Account home → the ⋯
-   menu next to the account → Copy account ID). Repository secrets only, no Environments. The account ID is never
+   secret: `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (Cloudflare dashboard → Workers & Pages → Account
+   Details → copy button next to Account ID). Repository secrets only, no Environments. The account ID is never
    committed: `wrangler.jsonc` has no `account_id`, and wrangler reads it from the environment.
-3. **Secret scanning.** GitHub → the repo → Settings → Advanced Security (called "Code security" in older layouts) →
-   Secret Protection: enable, and Push protection: enable.
+3. **Secret scanning.** GitHub → the repo → Settings → Advanced Security → next to Secret Protection,
+   Enable → Enable Secret Protection; then, in the Secret Protection section, next to Push protection, Enable.
 4. **Clear the hostnames.** Cloudflare dashboard → `lionelmottet.dev` → DNS → Records: delete any existing `@` (apex)
    or `www` record. Wrangler cannot attach the Custom Domain to a hostname that already has a record.
 5. **First deploy.** Merge to `main` (or run the workflow by hand, see above). The `deploy` job's `wrangler deploy`
    attaches `lionelmottet.dev` as the Worker's Custom Domain (from `routes` in `wrangler.jsonc`) and creates its DNS
    record and certificate. Check it under Workers & Pages → Overview → `homepage` → Settings → Domains & Routes.
    **Production must be deployed once, with `preview_urls: true` (already in `wrangler.jsonc`), before the first PR
-   preview works.** Until then the `preview` job fails with "wrangler preview reported no URL".
+   preview works.** Until then the `preview` job fails.
 6. **www → apex.** Never add `www` as a second Custom Domain (two hosts, duplicate content).
    - DNS → Records → Add record: type `AAAA`, name `www`, IPv6 address `100::`, Proxy status **Proxied**. Redirect
      Rules only run on proxied traffic.
@@ -190,17 +190,17 @@ Cloudflare dashboard for the `lionelmottet.dev` zone unless it says otherwise.
    `src/content/launch.ts`. `pnpm run check` passes and reports 0 Placeholders.
 2. **AI crawler settings.** Security → Settings → filter "Bot traffic":
    - AI Crawler and Agent access policies: Search, Agent and Training all **Allow (do not block)**.
-   - Bot Preference Sync: **off**. With it on and any policy not Allow, Cloudflare prepends its own block to
+   - In the same section, Enable Bot Preference Sync: **off**. With it on and any policy not Allow, Cloudflare prepends its own block to
      `robots.txt`.
    - Bot fight mode: **off**. WAF rules cannot exempt crawlers from it.
    - AI Labyrinth: **off**.
-3. **No AI-block rules.** AI Crawl Control: no crawler set to Block. Security → WAF → Custom rules ("Security rules" in the newer
-   layout): no rule that blocks AI crawlers.
+3. **No AI-block rules.** AI Crawl Control → Security tab: no crawler set to Block in the
+   Crawlers table. Security → Security rules: no custom rule that blocks AI crawlers.
 4. **www redirect and HSTS:** steps 6 and 7 of the setup checklist are done.
 5. **`main` ruleset** (GitHub). The repo → Settings → Rules → Rulesets → New ruleset → New branch ruleset. Name "main",
-   Enforcement status **Active**, Target branches → Add target → Include default branch. Under Branch rules, tick
-   Require status checks before merging → add the check → `check`. Bypass list → Add bypass → Repository admin. Create. The
-   `check` status must have run at least once (any PR) to show up in the search.
+   Enforcement status **Active**, Target branches → Add target → Include default branch. Under Branch protections,
+   tick Require status checks before merging → enter `check` → **+**. Bypass list → Add bypass → Repository admin →
+   Add Selected. Create.
 6. **Production `robots.txt`, byte for byte.** Zone settings can rewrite it, and neither `wrangler dev` nor `workers.dev`
    previews show that. In a clone checked out at the deployed `main` commit, in Git Bash:
 
