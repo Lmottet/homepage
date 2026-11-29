@@ -1,5 +1,5 @@
 # Security and cache headers (spec #28 "Hosting and headers", decision #11). Every matching rule applies, and a header
-# set by two rules is comma-joined, so each header lives in exactly one rule. `/*` also matches `/` and `/fr`.
+# set by two rules is comma-joined, so a header never appears in two rules that match the same path. `/*` also matches `/` and `/fr`.
 # The CSP has no script-src on purpose: see #11 before adding one. HSTS lives here only (dashboard HSTS stays off).
 /*
   Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'none'
@@ -13,3 +13,14 @@
 # Vite-hashed JS, CSS and fonts only. Everything else keeps the Workers revalidating default.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Served but never indexed: the launch-gate file, and the Not Found Pages when requested at their own paths (200).
+# X-Robots-Tag is set by these rules only; no path matches two of them.
+/build-info.json
+  X-Robots-Tag: noindex
+
+/404
+  X-Robots-Tag: noindex
+
+/fr/404
+  X-Robots-Tag: noindex

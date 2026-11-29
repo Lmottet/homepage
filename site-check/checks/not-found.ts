@@ -35,6 +35,23 @@ export default defineCheck('not-found', ({ site, test }) => {
     assert.equal(page.inNav, false);
   });
 
+  // Requested directly, the Not Found Pages' own files answer 200 (an assets-only Worker cannot turn an existing file into a
+  // 404). They must never be an indexable soft 200: noindex in both the robots meta and the X-Robots-Tag header.
+  for (const [path, lang] of [
+    ['/404', 'en'],
+    ['/fr/404', 'fr'],
+  ] as const) {
+    test(`${path} requested directly answers 200 with the "${lang}" Not Found Page, noindex in meta and X-Robots-Tag`, async () => {
+      const response = await site.get(path);
+      assert.equal(response.status, 200, `status of ${path}`);
+      const html = response.html();
+      assert.equal(html.querySelector('html')?.getAttribute('lang'), lang, `<html lang> of ${path}`);
+      assert.ok(html.querySelector('[data-not-found]'), `no [data-not-found] content on ${path}`);
+      assert.equal(html.querySelector('meta[name="robots"]')?.getAttribute('content'), 'noindex', `robots meta on ${path}`);
+      assert.equal(response.headers.get('x-robots-tag'), 'noindex', `X-Robots-Tag on ${path}`);
+    });
+  }
+
   for (const [path, lang, home] of UNKNOWN_URLS) {
     test(`${path} returns 404 with the Not Found Page in lang="${lang}"`, async () => {
       const response = await site.get(path);

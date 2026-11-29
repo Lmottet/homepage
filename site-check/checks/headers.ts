@@ -94,6 +94,13 @@ export default defineCheck('headers', ({ site, test }) => {
     assert.equal(response.headers.get('cache-control'), ASSET_CACHE_CONTROL, `cache-control on ${path}`);
   });
 
+  test('/build-info.json is noindex (X-Robots-Tag) and not immutable', async () => {
+    const response = await site.get('/build-info.json');
+    assert.equal(response.status, 200, 'status of /build-info.json');
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex', 'X-Robots-Tag on /build-info.json');
+    assertNotImmutable('/build-info.json', response.headers);
+  });
+
   test('sitemap, robots, llms.txt and the OG image are not immutable', async () => {
     const og = await ogImagePath(site);
     const paths = og ? [...REVALIDATING_FILES, og] : REVALIDATING_FILES;
