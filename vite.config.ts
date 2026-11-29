@@ -12,6 +12,8 @@ import { alternates } from './src/site/urls.ts';
 export default defineConfig({
   // The prerenderer fetches from a local preview server; IPv4 avoids sporadic ::1 timeouts on Windows.
   preview: { host: '127.0.0.1' },
+  // Fonts stay separate files: inlined into the CSS, every visitor would download them whatever their unicode-range.
+  build: { assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined) },
   plugins: [
     // Options live in project.inlang/paraglide.config.ts, shared with the CLI compile step.
     paraglideVitePlugin({ project: './project.inlang', outdir: './src/paraglide', outputStructure: 'message-modules' }),

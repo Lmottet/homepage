@@ -2,10 +2,7 @@
 /* Never scan build output: the client build lands in dist/ before the SSR build, which would change the CSS hash
    between the two environments and leave the prerendered HTML pointing at a missing stylesheet. */
 @source not '../../dist';
-/* Self-hosted JetBrains Mono: bundled into /assets, no external font request. */
-@import '@fontsource/jetbrains-mono/400.css';
-@import '@fontsource/jetbrains-mono/500.css';
-@import '@fontsource/jetbrains-mono/600.css';
+@import './fonts.css';
 
 /* Console tokens (variant A). Dark first, mirrored to light through the system preference. No toggle. */
 :root {
