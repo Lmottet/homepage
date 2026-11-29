@@ -20,14 +20,31 @@ export interface SiteClient {
   get: (pathOrUrl: string) => Promise<SiteResponse>;
 }
 
+/** Where the Site under test is served. Set with `SITE_CHECK_TARGET`; `local` (wrangler dev) by default. */
+export type Target = 'local' | 'preview' | 'production';
+
+export const TARGETS: readonly Target[] = ['local', 'preview', 'production'];
+
+/** A platform behaviour on one Target that the Site cannot work around. The test is reported as skipped there, never hidden. */
+export interface KnownGap {
+  on: Target;
+  reason: string;
+}
+
+export interface TestOptions {
+  knownGap?: KnownGap;
+}
+
 export interface CheckContext {
   site: SiteClient;
+  /** Where the Site under test is served. */
+  target: Target;
   /** The canonical Site URL (`src/site/config.ts`). Absolute URLs in the HTML must use it, never `baseUrl`. */
   siteUrl: string;
   /** Every Page × Locale from the Page registry. */
   localizedPages: readonly LocalizedPage[];
   /** Register one named assertion. Throw (for example with `node:assert`) to fail it. */
-  test: (label: string, run: () => Promise<void> | void) => void;
+  test: (label: string, run: () => Promise<void> | void, options?: TestOptions) => void;
 }
 
 export interface SiteCheckModule {
@@ -72,6 +89,6 @@ export function createSiteClient(baseUrl: string): SiteClient {
   };
 }
 
-export function createContextBase(baseUrl: string): Omit<CheckContext, 'test'> {
-  return { site: createSiteClient(baseUrl), siteUrl: SITE_URL, localizedPages: localizedPages() };
+export function createContextBase(baseUrl: string, target: Target): Omit<CheckContext, 'test'> {
+  return { site: createSiteClient(baseUrl), target, siteUrl: SITE_URL, localizedPages: localizedPages() };
 }

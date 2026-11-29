@@ -129,6 +129,8 @@ jobs:
         id: site-check
         env:
           URL: ${{ steps.preview.outputs.deployment-url }}
+          # Reports the known Preview gaps (site-check/expected.ts) as skipped instead of failing on them.
+          SITE_CHECK_TARGET: preview
         run: pnpm run site-check "$URL"
       # One sticky comment: edits the bot's last comment on the PR, or creates it. Also runs when the check failed,
       # so the comment never claims an older commit passed while the Preview URL serves a failing one.
@@ -184,6 +186,8 @@ jobs:
           echo "::error::https://lionelmottet.dev/ did not return 200 within 90 seconds"
           exit 1
       - name: Site check (production)
+        env:
+          SITE_CHECK_TARGET: production
         run: pnpm run site-check https://lionelmottet.dev
 
   # PR closed: delete its Preview. Same gates as `preview`, same concurrency group (cancels a running preview).

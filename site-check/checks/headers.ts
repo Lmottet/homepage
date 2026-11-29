@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import https from 'node:https';
 
-import { defineCheck, type SiteClient } from '../context.ts';
+import { defineCheck, type SiteClient, type TestOptions } from '../context.ts';
+import { PREVIEW_NOT_FOUND_GAP } from '../expected.ts';
 
 // Expected values come from the spec ("Hosting and headers") and decision #11, written out by hand on purpose: they are
 // the source of truth that public/_headers must match, not a copy of it.
@@ -72,17 +73,28 @@ function assertNotImmutable(path: string, headers: Headers): void {
 
 export default defineCheck('headers', ({ site, test }) => {
   for (const [path, status] of PROBED) {
-    test(`${path} (${status}) carries every security header`, async () => {
-      const response = await site.get(path);
-      assert.equal(response.status, status, `status of ${path}`);
-      assertSecurityHeaders(path, response.headers);
-    });
+    // An unknown URL on a Preview gets the platform's bare 404, which `_headers` does not reach.
+    const options: TestOptions = status === 404 ? { knownGap: PREVIEW_NOT_FOUND_GAP } : {};
 
-    test(`${path} has exactly one Content-Security-Policy and is not immutable`, async () => {
-      const response = await site.get(path);
-      assert.equal(await cspHeaderCount(site, path), 1, `Content-Security-Policy headers on ${path}`);
-      assertNotImmutable(path, response.headers);
-    });
+    test(
+      `${path} (${status}) carries every security header`,
+      async () => {
+        const response = await site.get(path);
+        assert.equal(response.status, status, `status of ${path}`);
+        assertSecurityHeaders(path, response.headers);
+      },
+      options,
+    );
+
+    test(
+      `${path} has exactly one Content-Security-Policy and is not immutable`,
+      async () => {
+        const response = await site.get(path);
+        assert.equal(await cspHeaderCount(site, path), 1, `Content-Security-Policy headers on ${path}`);
+        assertNotImmutable(path, response.headers);
+      },
+      options,
+    );
   }
 
   test('a hashed /assets/* file carries every security header, one CSP, and is immutable', async () => {

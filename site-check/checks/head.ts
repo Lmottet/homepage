@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { defineCheck } from '../context.ts';
-import { SITE } from '../expected.ts';
+import { PREVIEW_NOT_FOUND_GAP, SITE } from '../expected.ts';
 
 // Static head tags for search engines and link-preview crawlers (no JavaScript), read from the served HTML.
 // Expected URLs are written out by hand from ADR 0001, so a registry or helper mistake cannot hide here.
@@ -87,12 +87,16 @@ export default defineCheck('head', ({ site, siteUrl, test }) => {
   }
 
   for (const path of ['/nope', '/fr/nope']) {
-    test(`${path} (Not Found) has no canonical, hreflang or OG URL`, async () => {
-      const html = await htmlOf(path);
-      assert.equal(html.querySelector('meta[name="robots"]')?.getAttribute('content'), 'noindex', `robots meta on ${path}`);
-      assert.equal(html.querySelectorAll('link[rel="canonical"]').length, 0, `canonical on ${path}`);
-      assert.equal(html.querySelectorAll('link[rel="alternate"][hreflang]').length, 0, `hreflang on ${path}`);
-      assert.equal(html.querySelectorAll('meta[property="og:url"]').length, 0, `og:url on ${path}`);
-    });
+    test(
+      `${path} (Not Found) has no canonical, hreflang or OG URL`,
+      async () => {
+        const html = await htmlOf(path);
+        assert.equal(html.querySelector('meta[name="robots"]')?.getAttribute('content'), 'noindex', `robots meta on ${path}`);
+        assert.equal(html.querySelectorAll('link[rel="canonical"]').length, 0, `canonical on ${path}`);
+        assert.equal(html.querySelectorAll('link[rel="alternate"][hreflang]').length, 0, `hreflang on ${path}`);
+        assert.equal(html.querySelectorAll('meta[property="og:url"]').length, 0, `og:url on ${path}`);
+      },
+      { knownGap: PREVIEW_NOT_FOUND_GAP },
+    );
   }
 });

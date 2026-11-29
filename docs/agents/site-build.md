@@ -10,7 +10,11 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
 - `pnpm run check`: the full sequence, in CI order: `paraglide` → `format:check` → `lint` → `typecheck` → `i18n:check` →
   `build` → `site-check:dev`. Run it before reporting done. `scripts/check.ts` runs each step from its package script, so a
   new step is a new script plus one entry in `CHECK_STEPS` (and one CI step).
-- `pnpm run site-check <baseUrl>`: the Site check against any origin (a preview URL, production).
+- `pnpm run site-check <baseUrl>`: the Site check against any origin (a preview URL, production). `SITE_CHECK_TARGET`
+  (`local` by default, `preview`, `production`; CI sets it) names where that origin runs. A test may declare a
+  `knownGap` on one Target (`test(label, run, { knownGap })`): it is reported as `skip` with its reason there and runs
+  everywhere else. Gaps are platform bugs only, kept in `site-check/expected.ts` with their upstream link; today one:
+  `PREVIEW_NOT_FOUND_GAP` (Preview URLs ignore `404-page`, workers-sdk#16047).
 - `pnpm run site-check:dev`: serves `dist/client` with `wrangler dev` on a free port, runs the Site check, then kills the
   process tree (taskkill on Windows, process group on Linux).
 
