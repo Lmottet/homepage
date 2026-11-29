@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 
+import { byText } from '../assertions.ts';
 import { defineCheck } from '../context.ts';
+import { SITE } from '../expected.ts';
 
 // sitemap.xml and robots.txt as crawlers read them. Expected values are written out by hand (ADR 0001, spec "SEO and GEO").
-const SITE = 'https://lionelmottet.dev';
 
 /** Each indexable Canonical URL with its alternates (en, fr, x-default). */
 const SITEMAP: Readonly<Record<string, readonly (readonly [hreflang: string, href: string])[]>> = {
@@ -38,8 +39,6 @@ const SITEMAP: Readonly<Record<string, readonly (readonly [hreflang: string, hre
     ['x-default', `${SITE}/about`],
   ],
 };
-
-const byText = (a: string, b: string) => a.localeCompare(b);
 
 /** `<url>` entries of a sitemap: loc and alternates. Split by hand: `xhtml:link` is awkward for CSS selectors. */
 function sitemapEntries(xml: string): { loc: string; alternates: [string, string][] }[] {

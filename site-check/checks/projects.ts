@@ -5,7 +5,8 @@ import type { HTMLElement } from 'node-html-parser';
 import en from '../../messages/en.json' with { type: 'json' };
 import fr from '../../messages/fr.json' with { type: 'json' };
 import { projects, type Project } from '../../src/content/projects.ts';
-import { isPlaceholder, localize, type Locale, type Placeholder } from '../../src/content/types.ts';
+import { isPlaceholder, localize, type Locale } from '../../src/content/types.ts';
+import { assertShows, exactlyOne, isMarked, shownText } from '../assertions.ts';
 import { defineCheck, type SiteClient } from '../context.ts';
 
 // Markup hooks (stable attributes, not visual classes):
@@ -14,28 +15,6 @@ import { defineCheck, type SiteClient } from '../context.ts';
 //   in an entry:   [data-project-field="name"|"year"|"summary"], [data-project-tech] li, [data-project-link="<kind>"]
 // A Placeholder renders as an element with `data-placeholder` whose text is its hint; a Placeholder link URL renders no <a>.
 const MESSAGES: Record<string, Record<string, string>> = { en, fr };
-
-function shownText(value: string | Placeholder): string {
-  return isPlaceholder(value) ? value.hint : value;
-}
-
-function isMarked(element: HTMLElement): boolean {
-  // eslint-disable-next-line unicorn/dom-node-dataset -- node-html-parser has no typed dataset
-  return element.getAttribute('data-placeholder') !== undefined || element.querySelector('[data-placeholder]') !== null;
-}
-
-function one(root: HTMLElement, selector: string, where: string): HTMLElement {
-  const found = root.querySelectorAll(selector);
-  assert.equal(found.length, 1, `exactly one ${selector} in ${where}`);
-  const [first] = found;
-  assert.ok(first);
-  return first;
-}
-
-function assertShows(element: HTMLElement, value: string | Placeholder, what: string): void {
-  assert.equal(element.text.trim(), shownText(value), what);
-  assert.equal(isMarked(element), isPlaceholder(value), `${what}: data-placeholder only on a Placeholder`);
-}
 
 function assertEntries(list: HTMLElement, expected: readonly Project[], locale: Locale, path: string): void {
   const entries = list.querySelectorAll('[data-project]');
@@ -50,10 +29,10 @@ function assertEntries(list: HTMLElement, expected: readonly Project[], locale: 
     const entry = entries[index];
     assert.ok(entry);
     const where = `${project.id} on ${path}`;
-    assertShows(one(entry, '[data-project-field="name"]', where), project.name, `name of ${where}`);
-    assertShows(one(entry, '[data-project-field="year"]', where), project.year, `year of ${where}`);
-    assertShows(one(entry, '[data-project-field="summary"]', where), localize(project.summary, locale), `summary of ${where}`);
-    const tech = one(entry, '[data-project-tech]', where).querySelectorAll('li');
+    assertShows(exactlyOne(entry, '[data-project-field="name"]', where), project.name, `name of ${where}`);
+    assertShows(exactlyOne(entry, '[data-project-field="year"]', where), project.year, `year of ${where}`);
+    assertShows(exactlyOne(entry, '[data-project-field="summary"]', where), localize(project.summary, locale), `summary of ${where}`);
+    const tech = exactlyOne(entry, '[data-project-tech]', where).querySelectorAll('li');
     assert.deepEqual(
       tech.map((item) => item.text.trim()),
       project.tech.map((name) => shownText(name)),
@@ -90,7 +69,7 @@ function assertEntries(list: HTMLElement, expected: readonly Project[], locale: 
 
 async function mainOf(site: SiteClient, path: string): Promise<HTMLElement> {
   const response = await site.get(path);
-  return one(response.html(), 'main', path);
+  return exactlyOne(response.html(), 'main', path);
 }
 
 async function entryIds(site: SiteClient, path: string, listSelector: string): Promise<(string | undefined)[]> {
@@ -103,13 +82,13 @@ export default defineCheck('projects', ({ site, localizedPages, test }) => {
     if (page.id === 'projects') {
       test(`${path} shows every Project from Content, in file order`, async () => {
         const main = await mainOf(site, path);
-        assertEntries(one(main, '[data-projects]', path), projects, locale, path);
+        assertEntries(exactlyOne(main, '[data-projects]', path), projects, locale, path);
       });
     } else if (page.id === 'home') {
       test(`${path} shows every Featured Project from Content, in file order`, async () => {
         const main = await mainOf(site, path);
         assertEntries(
-          one(main, '[data-featured-projects]', path),
+          exactlyOne(main, '[data-featured-projects]', path),
           projects.filter((project) => project.featured),
           locale,
           path,

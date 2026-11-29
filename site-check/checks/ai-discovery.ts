@@ -8,9 +8,9 @@ import { projects } from '../../src/content/projects.ts';
 import { stack } from '../../src/content/stack.ts';
 import { isPlaceholder } from '../../src/content/types.ts';
 import { defineCheck } from '../context.ts';
+import { SITE } from '../expected.ts';
 
 // JSON-LD and llms.txt as AI systems read them (spec "SEO and GEO"). Expected URLs and ids are written out by hand.
-const SITE = 'https://lionelmottet.dev';
 const PERSON_ID = `${SITE}/#person`;
 const WEBSITE_ID = `${SITE}/#website`;
 const FORBIDDEN_PERSON_KEYS = ['jobTitle', 'worksFor', 'alumniOf', 'email', 'address'];

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { placeholder } from '../../src/content/types.ts';
 import { jsonLd, llmsTxt, type DiscoveryContent } from '../../src/site/discovery.ts';
 import { defineCheck } from '../context.ts';
+import { SITE } from '../expected.ts';
 
 // Until the owner writes real Content, almost every field the served JSON-LD and llms.txt read is a Placeholder, so this
 // concern feeds the same generators a neutral sample mixing real values and Placeholders, and asserts the exact output.
-const SITE = 'https://lionelmottet.dev';
 const PERSON = `${SITE}/#person`;
 const WEBSITE = `${SITE}/#website`;
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 
+import { byText } from '../assertions.ts';
 import { defineCheck } from '../context.ts';
 
 /** Every Canonical URL path, written out by hand from ADR 0001 so a registry mistake cannot hide here. */
@@ -16,8 +17,6 @@ const CANONICAL_PATHS: readonly (readonly [path: string, lang: string])[] = [
 function otherSpellings(path: string): string[] {
   return path === '/' ? ['/index.html'] : [`${path}/`, `${path}.html`, `${path}/index.html`];
 }
-
-const byText = (a: string, b: string) => a.localeCompare(b);
 
 export default defineCheck('canonical', ({ site, localizedPages: allLocalizedPages, test }) => {
   // Non-indexable Pages (Not Found) have no Canonical URL.

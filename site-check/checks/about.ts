@@ -6,7 +6,8 @@ import { influenceDomain, influences, type Influence } from '../../src/content/i
 import { initiatives, type Initiative } from '../../src/content/initiatives.ts';
 import { profile } from '../../src/content/profile.ts';
 import { stack } from '../../src/content/stack.ts';
-import { isPlaceholder, localize, type Placeholder } from '../../src/content/types.ts';
+import { isPlaceholder, localize } from '../../src/content/types.ts';
+import { assertShows, exactlyOne, isMarked } from '../assertions.ts';
 import { defineCheck } from '../context.ts';
 
 // Markup hooks (stable attributes, not visual classes), inside <main>, in this order:
@@ -21,28 +22,6 @@ const SECTIONS = ['bio', 'initiatives', 'stack', 'influences'];
 // Typed as the module interfaces, so optional fields stay optional whatever the current seeds hold.
 const allInitiatives: readonly Initiative[] = initiatives;
 const allInfluences: readonly Influence[] = influences;
-
-function shownText(value: string | Placeholder): string {
-  return isPlaceholder(value) ? value.hint : value;
-}
-
-function one(root: HTMLElement, selector: string, where: string): HTMLElement {
-  const found = root.querySelectorAll(selector);
-  assert.equal(found.length, 1, `exactly one ${selector} in ${where}`);
-  const [first] = found;
-  assert.ok(first);
-  return first;
-}
-
-function isMarked(element: HTMLElement): boolean {
-  // eslint-disable-next-line unicorn/dom-node-dataset -- node-html-parser has no typed dataset
-  return element.getAttribute('data-placeholder') !== undefined || element.querySelector('[data-placeholder]') !== null;
-}
-
-function assertShows(element: HTMLElement, value: string | Placeholder, what: string): void {
-  assert.equal(element.text.trim(), shownText(value), what);
-  assert.equal(isMarked(element), isPlaceholder(value), `${what}: data-placeholder only on a Placeholder`);
-}
 
 function entries(section: HTMLElement, selector: string, expected: number, where: string): HTMLElement[] {
   const found = section.querySelectorAll(selector);
@@ -109,30 +88,30 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
     };
 
     test(`${path} shows bio, Initiatives, stack and Influences, in that order`, async () => {
-      const main = one(await pageHtml(), 'main', path);
+      const main = exactlyOne(await pageHtml(), 'main', path);
       const order = main.querySelectorAll('[data-about-section]').map((section) => section.getAttribute('data-about-section'));
       assert.deepEqual(order, SECTIONS, `sections on ${path}`);
     });
 
     test(`${path} bio is the long bio from Content`, async () => {
-      const main = one(await pageHtml(), 'main', path);
+      const main = exactlyOne(await pageHtml(), 'main', path);
       const bio = localize(profile.bio, locale);
-      const body = one(one(main, '[data-about-section="bio"]', path), '[data-profile="bio"]', path);
+      const body = exactlyOne(exactlyOne(main, '[data-about-section="bio"]', path), '[data-profile="bio"]', path);
       if (isPlaceholder(bio)) assertShows(body, bio, `bio on ${path}`);
       else assert.ok(body.text.trim().length > 0 && !isMarked(body), `bio on ${path}`);
     });
 
     test(`${path} lists every Initiative from Content, in file order`, async () => {
-      const main = one(await pageHtml(), 'main', path);
-      const section = one(main, '[data-about-section="initiatives"]', path);
+      const main = exactlyOne(await pageHtml(), 'main', path);
+      const section = exactlyOne(main, '[data-about-section="initiatives"]', path);
       const found = entries(section, '[data-initiative]', initiatives.length, path);
       for (const [index, initiative] of allInitiatives.entries()) {
         const entry = found[index];
         const where = `Initiative ${index} on ${path}`;
         assert.ok(entry, where);
-        assertShows(one(entry, '[data-initiative-title]', where), localize(initiative.title, locale), `${where} title`);
+        assertShows(exactlyOne(entry, '[data-initiative-title]', where), localize(initiative.title, locale), `${where} title`);
         const description = localize(initiative.description, locale);
-        const body = one(entry, '[data-initiative-description]', where);
+        const body = exactlyOne(entry, '[data-initiative-description]', where);
         if (isPlaceholder(description)) assertShows(body, description, `${where} description`);
         else assert.ok(body.text.trim().length > 0, `${where} description`);
         const tech = entry.querySelectorAll('[data-initiative-tech]');
@@ -147,14 +126,14 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
     });
 
     test(`${path} shows the stack grid from Content, in file order`, async () => {
-      const main = one(await pageHtml(), 'main', path);
-      const section = one(main, '[data-about-section="stack"]', path);
+      const main = exactlyOne(await pageHtml(), 'main', path);
+      const section = exactlyOne(main, '[data-about-section="stack"]', path);
       const found = entries(section, '[data-stack-category]', stack.length, path);
       for (const [index, category] of stack.entries()) {
         const entry = found[index];
         const where = `stack category ${index} on ${path}`;
         assert.ok(entry, where);
-        assertShows(one(entry, '[data-stack-label]', where), localize(category.label, locale), `${where} label`);
+        assertShows(exactlyOne(entry, '[data-stack-label]', where), localize(category.label, locale), `${where} label`);
         const items = entries(entry, '[data-stack-item]', category.items.length, where);
         for (const [itemIndex, item] of category.items.entries()) {
           const element = items[itemIndex];
@@ -165,14 +144,14 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
     });
 
     test(`${path} lists every Influence with the domain of its URL`, async () => {
-      const main = one(await pageHtml(), 'main', path);
-      const section = one(main, '[data-about-section="influences"]', path);
+      const main = exactlyOne(await pageHtml(), 'main', path);
+      const section = exactlyOne(main, '[data-about-section="influences"]', path);
       const found = entries(section, '[data-influence]', influences.length, path);
       for (const [index, influence] of allInfluences.entries()) {
         const entry = found[index];
         const where = `Influence ${index} on ${path}`;
         assert.ok(entry, where);
-        const name = one(entry, '[data-influence-name]', where);
+        const name = exactlyOne(entry, '[data-influence-name]', where);
         assertShows(name, influence.name, `${where} name`);
         const links = entry.querySelectorAll('a');
         if (isPlaceholder(influence.url)) assert.equal(links.length, 0, `${where}: no link to a Placeholder URL`);
@@ -180,7 +159,7 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
           assert.equal(links.length, 1, `${where}: one link`);
           assert.equal(links[0]?.getAttribute('href'), influence.url, `${where} href`);
         }
-        assertShows(one(entry, '[data-influence-domain]', where), influenceDomain(influence.url), `${where} domain`);
+        assertShows(exactlyOne(entry, '[data-influence-domain]', where), influenceDomain(influence.url), `${where} domain`);
         const notes = entry.querySelectorAll('[data-influence-note]');
         if (influence.note === undefined) assert.equal(notes.length, 0, `${where}: no note`);
         else {
@@ -194,7 +173,7 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
     test(`${path} has no employer, role, date range, education, CV or résumé wording`, async () => {
       const html = await pageHtml();
       const description = html.querySelector('meta[name="description"]')?.getAttribute('content') ?? '';
-      const text = [one(html, 'main', path).text, html.querySelector('title')?.text ?? '', description].join('\n');
+      const text = [exactlyOne(html, 'main', path).text, html.querySelector('title')?.text ?? '', description].join('\n');
       const found = careerWording(text);
       assert.equal(found, undefined, `career wording on ${path}: "${found ?? ''}"`);
     });

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 
 import { defineCheck } from '../context.ts';
+import { SITE } from '../expected.ts';
 
 // Static head tags for search engines and link-preview crawlers (no JavaScript), read from the served HTML.
 // Expected URLs are written out by hand from ADR 0001, so a registry or helper mistake cannot hide here.
-const SITE = 'https://lionelmottet.dev';
 
 interface Expected {
   path: string;
