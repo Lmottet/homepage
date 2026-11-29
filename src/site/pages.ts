@@ -43,6 +43,11 @@ export const pages = [
 
 export type PageId = (typeof pages)[number]['id'];
 
+/** A Page with a Canonical URL, head tags and a sitemap entry. */
+export type IndexablePage = Extract<(typeof pages)[number], { indexable: true }>;
+
+export type IndexablePageId = IndexablePage['id'];
+
 /** A Page listed in the nav. */
 export type NavPage = Extract<(typeof pages)[number], { inNav: true }>;
 

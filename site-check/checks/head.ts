@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+
+import { defineCheck } from '../context.ts';
+
+// Static head tags for search engines and link-preview crawlers (no JavaScript), read from the served HTML.
+// Expected URLs are written out by hand from ADR 0001, so a registry or helper mistake cannot hide here.
+const SITE = 'https://lionelmottet.dev';
+
+interface Expected {
+  path: string;
+  canonical: string;
+  en: string;
+  fr: string;
+}
+
+const INDEXABLE: readonly Expected[] = [
+  { path: '/', canonical: `${SITE}/`, en: `${SITE}/`, fr: `${SITE}/fr` },
+  { path: '/fr', canonical: `${SITE}/fr`, en: `${SITE}/`, fr: `${SITE}/fr` },
+  { path: '/projects', canonical: `${SITE}/projects`, en: `${SITE}/projects`, fr: `${SITE}/fr/projects` },
+  { path: '/fr/projects', canonical: `${SITE}/fr/projects`, en: `${SITE}/projects`, fr: `${SITE}/fr/projects` },
+  { path: '/about', canonical: `${SITE}/about`, en: `${SITE}/about`, fr: `${SITE}/fr/about` },
+  { path: '/fr/about', canonical: `${SITE}/fr/about`, en: `${SITE}/about`, fr: `${SITE}/fr/about` },
+];
+
+export default defineCheck('head', ({ site, siteUrl, test }) => {
+  async function htmlOf(path: string) {
+    const response = await site.get(path);
+    return response.html();
+  }
+
+  test('the Site URL is the production origin', () => {
+    assert.equal(siteUrl, SITE);
+  });
+
+  for (const { path, canonical, en, fr } of INDEXABLE) {
+    test(`${path} has one title, a description, OG and Twitter tags`, async () => {
+      const html = await htmlOf(path);
+      const titles = html.querySelectorAll('title');
+      assert.equal(titles.length, 1, `exactly one <title> on ${path}`);
+      assert.ok(titles[0]?.text.trim(), `empty <title> on ${path}`);
+      const meta = (selector: string) => {
+        const found = html.querySelectorAll(selector);
+        assert.equal(found.length, 1, `exactly one ${selector} on ${path}`);
+        const content = found[0]?.getAttribute('content')?.trim();
+        assert.ok(content, `empty ${selector} on ${path}`);
+        return content;
+      };
+      meta('meta[name="description"]');
+      meta('meta[property="og:title"]');
+      meta('meta[property="og:description"]');
+      assert.equal(meta('meta[property="og:url"]'), canonical, `og:url on ${path}`);
+      const image = meta('meta[property="og:image"]');
+      assert.ok(image.startsWith(`${SITE}/`), `og:image on ${path} is not absolute on ${SITE}: ${image}`);
+      assert.ok(meta('meta[name="twitter:card"]'), `twitter:card on ${path}`);
+    });
+
+    test(`${path} has the canonical ${canonical}`, async () => {
+      const html = await htmlOf(path);
+      const links = html.querySelectorAll('link[rel="canonical"]');
+      assert.deepEqual(
+        links.map((link) => link.getAttribute('href')),
+        [canonical],
+        `canonical on ${path}`,
+      );
+    });
+
+    test(`${path} has hreflang en, fr and x-default`, async () => {
+      const html = await htmlOf(path);
+      const links = html.querySelectorAll('link[rel="alternate"][hreflang]');
+      const alternates = links
+        .map((link) => [link.getAttribute('hreflang'), link.getAttribute('href')])
+        .toSorted((a, b) => String(a[0]).localeCompare(String(b[0])));
+      assert.deepEqual(
+        alternates,
+        [
+          ['en', en],
+          ['fr', fr],
+          ['x-default', en],
+        ],
+        `hreflang links on ${path}`,
+      );
+    });
+  }
+
+  for (const path of ['/nope', '/fr/nope']) {
+    test(`${path} (Not Found) has no canonical, hreflang or OG URL`, async () => {
+      const html = await htmlOf(path);
+      assert.equal(html.querySelector('meta[name="robots"]')?.getAttribute('content'), 'noindex', `robots meta on ${path}`);
+      assert.equal(html.querySelectorAll('link[rel="canonical"]').length, 0, `canonical on ${path}`);
+      assert.equal(html.querySelectorAll('link[rel="alternate"][hreflang]').length, 0, `hreflang on ${path}`);
+      assert.equal(html.querySelectorAll('meta[property="og:url"]').length, 0, `og:url on ${path}`);
+    });
+  }
+});
