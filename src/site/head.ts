@@ -1,9 +1,10 @@
-// Static head tags of an indexable Localized Page: title, description, Open Graph, Twitter card, canonical, hreflang.
+// Static head tags of an indexable Localized Page: title, description, Open Graph, Twitter card, canonical, hreflang, JSON-LD.
 // Absolute URLs come from urls.ts (the Site URL). The Not Found head stays in the root route: see isNotFoundPage.
 import { pageMeta } from '../content/pages.ts';
 import { profile } from '../content/profile.ts';
 import { isPlaceholder, localize, type Locale, type Localized } from '../content/types.ts';
 import { OG_IMAGE } from './config.ts';
+import { jsonLd } from './discovery.ts';
 import { pages, type IndexablePage } from './pages.ts';
 import { absoluteUrl, alternates, canonicalUrl } from './urls.ts';
 
@@ -38,6 +39,8 @@ export function pageHead(page: IndexablePage, locale: Locale) {
       { property: 'og:image:width', content: String(OG_IMAGE.width) },
       { property: 'og:image:height', content: String(OG_IMAGE.height) },
       { name: 'twitter:card', content: 'summary_large_image' },
+      // Rendered as <script type="application/ld+json">, with <, > and & escaped as \u sequences (still valid JSON).
+      { 'script:ld+json': jsonLd(page.id, locale) },
     ],
     links: [{ rel: 'canonical', href: url }, ...alternates(page.path).map(({ hreflang, href }) => ({ rel: 'alternate', hrefLang: hreflang, href }))],
   };

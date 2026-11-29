@@ -49,6 +49,11 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
 - **Crawl files** (#37): `sitemap.xml` is Start's built-in sitemap (`sitemap.host` + per-page `alternateRefs` in
   `vite.config.ts`); `robots.txt` is the post-build step `robots.ts`. Checks: `head`, `crawl-files`, `hygiene`
   (no `localhost`/`127.0.0.1`: append new served text files there and in `no-email`).
+- **AI discovery** (#38): `src/site/discovery.ts` builds JSON-LD (`jsonLd`, added to `pageHead`'s `meta` as
+  `script:ld+json`, so Not Found gets none) and `llms.txt` (`llmsTxt`, post-build step `llms.ts`, `/llms.txt` and
+  `/fr/llms.txt`) from Content, leaving out every Placeholder field or entry. Both take the Content as a parameter: the
+  `ai-discovery-sample` check feeds them a neutral sample and asserts the exact output; `ai-discovery` checks the served
+  files. Pages without a real title use their nav label. Person never gets employment, education or contact fields.
 - **Locales**: `project.inlang/settings.json`. `src/site/locales.ts` reads it and must never import `src/paraglide/*`,
   because `vite.config.ts` and the Site check load it before any compile.
 - **UI Strings**: `messages/en.json` and `messages/fr.json`. A key missing from `fr` fails `i18n:check`.

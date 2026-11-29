@@ -14,6 +14,8 @@ export default defineCheck('hygiene', ({ site, localizedPages, test }) => {
     ['/robots.txt', 200],
     ['/sitemap.xml', 200],
     ['/build-info.json', 200],
+    ['/llms.txt', 200],
+    ['/fr/llms.txt', 200],
   ];
   for (const [path, status] of responses) {
     test(`${path} response never mentions localhost or 127.0.0.1`, async () => {
