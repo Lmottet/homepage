@@ -7,6 +7,7 @@ import { initiatives, type Initiative } from '../../src/content/initiatives.ts';
 import { profile } from '../../src/content/profile.ts';
 import { stack } from '../../src/content/stack.ts';
 import { isPlaceholder, localize } from '../../src/content/types.ts';
+import type { Locale } from '../../src/site/locales.ts';
 import { assertShows, exactlyOne, isMarked } from '../assertions.ts';
 import { defineCheck } from '../context.ts';
 
@@ -29,22 +30,27 @@ function entries(section: HTMLElement, selector: string, expected: number, where
   return found;
 }
 
-/** Wording that would turn the profile into a career record (spec: a profile, not a CV), in English and French. */
+/**
+Wording that would turn the profile into a career record (spec: a profile, not a CV). Kept narrow on purpose: words such
+as "role", "career", "education" or French "formation" have everyday meanings, and French "résumé" means a summary.
+*/
 // Each entry is one word or phrase (a small regex), matched as a whole word: JS `\b` ignores accented letters.
 const CAREER_WORDS = Object.values({
-  cv: ['cv', 'curriculum', 'r[eé]sum[eé]s?'],
-  employer: ['employers?', 'employeurs?', 'employed', 'employ[eé]e?s? chez', 'worked at', 'work at', 'travaill[eé] chez'],
-  role: ['roles?', 'r[oô]les?', 'job titles?', 'intitul[eé] de poste', 'postes? occup[eé]s?', 'job history', 'work history', 'career', 'carri[eè]re'],
-  education: ['[eé]ducation', 'formation', 'diplomas?', 'dipl[oô]m[eé]{1,2}s?', 'degrees?', 'universit(y|[eé])', 'alumn(i|us)'],
-  dates: [String.raw`since (19|20)\d{2}`, String.raw`depuis (19|20)\d{2}`],
+  cv: ['cv', 'curriculum vit(ae|æ)'],
+  employer: ['worked at', 'employ[eé]e?s? chez', 'travaill[eé]e?s? chez', 'job titles?', 'intitul[eé]s? de poste'],
 }).flat();
-const CAREER_WORDING: readonly RegExp[] = [
-  ...CAREER_WORDS.map((word) => new RegExp(String.raw`(?<!\p{L})(${word})(?!\p{L})`, 'iu')),
-  /(?<!\d)(19|20)\d{2}\s*[-–—]\s*((19|20)\d{2}|present|now|today|aujourd['’]hui|pr[eé]sent)(?!\p{L})/iu,
-];
+/** English only: "résumé" / "resume" as a document (accented, or after a word that makes it a noun). */
+const ENGLISH_RESUME = ['r(ésum[eé]|esumé)s?', String.raw`(my|a|the|your|full|download|view|updated)\s+resumes?`];
+const word = (pattern: string) => new RegExp(String.raw`(?<!\p{L})(${pattern})(?!\p{L})`, 'iu');
+const YEAR_RANGE = /(?<!\d)(19|20)\d{2}\s*[-–—]\s*((19|20)\d{2}|present|now|today|aujourd['’]hui|pr[eé]sent)(?!\p{L})/iu;
+const CAREER_WORDING: Readonly<Record<Locale, readonly RegExp[]>> = {
+  en: [...[...CAREER_WORDS, ...ENGLISH_RESUME].map((pattern) => word(pattern)), YEAR_RANGE],
+  fr: [...CAREER_WORDS.map((pattern) => word(pattern)), YEAR_RANGE],
+};
 
-function careerWording(text: string): string | undefined {
-  for (const pattern of CAREER_WORDING) {
+function careerWording(text: string, locale: Locale): string | undefined {
+  const patterns = CAREER_WORDING[locale];
+  for (const pattern of patterns) {
     const match = pattern.exec(text);
     if (match) return match[0];
   }
@@ -61,23 +67,42 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
   });
 
   test('the career-wording detector flags CV wording and passes neutral text', () => {
-    for (const sample of [
-      'my CV',
-      'Mon résumé.',
-      'Employer: X',
-      'son rôle',
-      'Education',
-      'diplômé',
-      '2019–2023',
-      '2015 - present',
-      'since 2019',
-      'worked at X',
-    ]) {
-      assert.ok(careerWording(sample) !== undefined, `flags "${sample}"`);
-    }
-    for (const sample of ['A team changed how it builds software.', 'Stack: TypeScript, React', 'Influences', 'controlled', 'scrolling', 'in 2021']) {
-      assert.equal(careerWording(sample), undefined, `passes "${sample}"`);
-    }
+    const flagged: readonly (readonly [Locale, string])[] = [
+      ['en', 'my CV'],
+      ['fr', 'mon CV'],
+      ['en', 'curriculum vitae'],
+      ['fr', 'Curriculum vitæ'],
+      ['en', 'Download my résumé'],
+      ['en', 'my resume (PDF)'],
+      ['en', 'Resumé'],
+      ['en', 'worked at X'],
+      ['fr', 'employée chez X'],
+      ['fr', 'travaillé chez X'],
+      ['en', 'Job title: X'],
+      ['fr', 'intitulé de poste'],
+      ['en', '2019–2023'],
+      ['en', '2015 - present'],
+      ['fr', '2015 - aujourd’hui'],
+    ];
+    for (const [locale, sample] of flagged) assert.ok(careerWording(sample, locale) !== undefined, `flags "${sample}" (${locale})`);
+    const passed: readonly (readonly [Locale, string])[] = [
+      ['en', 'A team changed how it builds software.'],
+      ['en', 'Stack: TypeScript, React'],
+      ['en', 'Influences'],
+      ['en', 'controlled'],
+      ['en', 'scrolling'],
+      ['en', 'in 2021'],
+      ['en', 'my role in the team'],
+      ['en', 'a career-long interest'],
+      ['en', 'Education matters'],
+      ['en', 'degrees of freedom'],
+      ['en', 'resume work after a break'],
+      ['fr', 'Un résumé du projet.'],
+      ['fr', 'son rôle'],
+      ['fr', 'une formation interne'],
+      ['fr', 'Contenu typé'],
+    ];
+    for (const [locale, sample] of passed) assert.equal(careerWording(sample, locale), undefined, `passes "${sample}" (${locale})`);
   });
 
   for (const { page, locale, path } of localizedPages) {
@@ -170,11 +195,11 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
       }
     });
 
-    test(`${path} has no employer, role, date range, education, CV or résumé wording`, async () => {
+    test(`${path} has no CV, résumé, employer, job-title or year-range wording`, async () => {
       const html = await pageHtml();
       const description = html.querySelector('meta[name="description"]')?.getAttribute('content') ?? '';
       const text = [exactlyOne(html, 'main', path).text, html.querySelector('title')?.text ?? '', description].join('\n');
-      const found = careerWording(text);
+      const found = careerWording(text, locale);
       assert.equal(found, undefined, `career wording on ${path}: "${found ?? ''}"`);
     });
   }
