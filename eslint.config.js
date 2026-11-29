@@ -10,7 +10,17 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist/**', 'node_modules/**', '.wrangler/**', '.tanstack/**', 'src/routeTree.gen.ts', 'src/paraglide/**', '*.config.*']),
+  globalIgnores([
+    'dist/**',
+    'node_modules/**',
+    '.wrangler/**',
+    '.tanstack/**',
+    '.claude/**',
+    '.playwright-mcp/**',
+    'src/routeTree.gen.ts',
+    'src/paraglide/**',
+    '*.config.*',
+  ]),
 
   eslint.configs.recommended,
   reactHooks.configs.flat.recommended,
