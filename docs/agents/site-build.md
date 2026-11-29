@@ -30,7 +30,7 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
   `nav[data-nav] a[data-page-id]` and `[data-language-switcher] a[hreflang]` and checks every instance.
   `SiteLayout`'s `menuExtra` prop is the slot for the socials in the mobile menu (#34).
   `LanguageSwitcher` localizes the Router's de-localized pathname with `localizePath`, so it works on any path.
-- **Owner name**: `OWNER_NAME` in `src/site/config.ts` is temporary; the profile Content module (#34) should replace it.
+- **Content** (`src/content/`): see "Content foundation" below. The owner's name is `profile.name`.
 - **Site URL**: `src/site/config.ts` (`SITE_URL`).
 - **Locales**: `project.inlang/settings.json`. `src/site/locales.ts` reads it and must never import `src/paraglide/*`,
   because `vite.config.ts` and the Site check load it before any compile.
@@ -39,6 +39,33 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
 - **Post-build step** (robots.txt, llms.txt, …) = one file in `scripts/post-build/steps/`, default-exporting
   `(clientDirectory) => void | Promise<void>`. Steps run in file-name order after `vite build`.
 - **Styles**: `src/styles/app.css` holds the Console tokens (mapped into Tailwind with `@theme inline`) and the fontsource imports.
+
+## Content foundation
+
+All owner-editable Content lives in `src/content/`, one module per thing (spec "Content model", shapes in #12).
+Agents write **only Placeholders**, never personal Content; the only real value is the name "Lionel Mottet".
+
+- `types.ts`: `Placeholder`, `placeholder(hint)` (the one way to create one), `isPlaceholder`, `Localized<T>` (one value
+  per Locale, each may be a Placeholder, or a whole-field Placeholder; a missing Locale fails `tsc`), `Prose`, `Url`, and
+  `localize(value, locale)`. `types.type-test.ts` holds the expected-error type tests.
+- Modules so far: `profile.ts` (name, headline, short bio, bio, socials), `pages.ts` (`pageMeta`: title and description
+  per Page id, `satisfies Record<PageId, PageMeta>`, so a new Page fails `tsc` until it has an entry), `launch.ts`
+  (`ALLOW_PLACEHOLDERS`).
+- **Adding a module** (projects, initiatives, stack, influences): a new file `src/content/<thing>.ts` that exports its
+  interface and `export const <thing> = [...] satisfies <Thing>[]`, in file order (never sorted). Import only from
+  `./types.ts` (with the `.ts` extension) and never import `src/paraglide/*` at runtime (`import type` is fine): the Site
+  check and post-build steps load Content under plain Node. No need to touch the other modules.
+- **Rendering**: page bodies show Content through `<Text value={…} />` (plain or Localized strings) and
+  `<Prose value={…} />` (Prose fields) from `src/components/`. Both resolve the current Locale and render a Placeholder
+  through `PlaceholderText` (muted, dashed, `data-placeholder`), which is the only Placeholder markup in a Page body.
+  A Placeholder `Url` renders no link. `renderProse` (`src/components/render-prose.ts`, plain `.ts`) is the renderer:
+  blank line = paragraph, `- ` lines = list, `[text](url)` (http(s) or site-relative only), `**strong**`, `*em*`; raw
+  HTML is escaped. Meta tags (#37) render `[placeholder] <hint>`; JSON-LD and `llms.txt` omit Placeholders.
+- **Launch gate**: `ALLOW_PLACEHOLDERS` (`src/content/launch.ts`) is published by the post-build step `build-info.ts`
+  as `/build-info.json`. The `placeholders` check reads it from the served Site (fails if missing), always prints the
+  `data-placeholder` count, and fails when it is `false` and the count is above zero.
+- Site check hooks used by Home: `h1`, `main [data-profile="headline"|"short-bio"]`, `main [data-socials] [data-social]`.
+  Socials also render in the sidebar foot and mobile menu (`SiteLayout`'s `menuExtra`, set in `__root.tsx`).
 
 ## Gotchas
 
