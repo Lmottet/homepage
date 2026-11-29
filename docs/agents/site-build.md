@@ -22,14 +22,23 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
 - **Page registry**: `src/site/pages.ts`, one entry per Page. Prerender pages, and the Site check's `localizedPages`, are
   derived from it. Add fields to `PageDefinition` as needed.
   A Page also needs: a route file in `src/routes/`, and (if `inNav`) a label in `src/components/page-labels.ts`
-  (`tsc` fails until it exists). `inNav` is required: the Not Found Page (#33) sets it to `false`, and the `canonical`
-  check skips non-indexable Pages.
+  (`tsc` fails until it exists; `navPages` in `pages.ts` is the typed nav subset). `inNav` is required: the Not Found
+  Page (#33) sets it to `false`, and the `canonical` check skips non-indexable Pages.
 - **Layout** (`src/components/`): `SiteLayout` (sidebar from `md` up, `<details>` top-bar menu below, no JS needed) wraps
   every route through the root route's `component`, so a root `notFoundComponent` renders inside it with nav and
   switcher. `MainNav` and `LanguageSwitcher` are rendered twice (sidebar + menu); the Site check selects them by
   `nav[data-nav] a[data-page-id]` and `[data-language-switcher] a[hreflang]` and checks every instance.
-  `SiteLayout`'s `menuExtra` prop is the slot for the socials in the mobile menu (#34).
+  `SiteLayout`'s `menuExtra` prop carries the socials, at the sidebar foot and in the mobile menu.
   `LanguageSwitcher` localizes the Router's de-localized pathname with `localizePath`, so it works on any path.
+- **Not Found Page** (#33): registry entry `notFound` (`/404`, not indexable, not in nav), but **no route file**. It is the
+  root `notFoundComponent` (`src/components/NotFound.tsx`), both at build time and in the browser, where Workers serve
+  `404.html` / `fr/404.html` (status 404) at the unknown URL and it hydrates there. `src/server.ts` turns the 404 into a
+  200 for `/404` and `/fr/404` only, so the prerenderer accepts it; `vite.config.ts` emits non-indexable Pages flat
+  (`outputPath: '/fr/404.html'`; the nearest-404 lookup never finds `fr/404/index.html`) and excludes them from the sitemap.
+  Anything that differs between the two renders is a React #418: key off `isNotFoundPage(matches)`, never the URL. Its
+  head tags (title, `noindex`) therefore come from the **root** `head`; head work (#37) must keep doing that for Not
+  Found, and must not add a `/404` route (its Match wrapper alone breaks hydration). The switcher links to `/404` and
+  `/fr/404` on it. The Site check is HTTP-only: check hydration by hand (open `/fr/nope` in a browser, read the console).
 - **Content** (`src/content/`): see "Content foundation" below. The owner's name is `profile.name`.
 - **Site URL**: `src/site/config.ts` (`SITE_URL`).
 - **Locales**: `project.inlang/settings.json`. `src/site/locales.ts` reads it and must never import `src/paraglide/*`,

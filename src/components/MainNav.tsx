@@ -1,10 +1,8 @@
 import { Link } from '@tanstack/react-router';
 
 import { m } from '../paraglide/messages';
-import { pages, type PageDefinition } from '../site/pages';
+import { navPages } from '../site/pages';
 import { pageLabels } from './page-labels';
-
-const navPages = pages.filter((page) => (page as PageDefinition).inNav);
 
 /** The Page nav, driven by the Page registry. The current Page is marked with `> ` in the accent colour. */
 export function MainNav() {

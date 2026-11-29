@@ -12,4 +12,5 @@ export const pageMeta = {
   home: { title: placeholder('Home Page title'), description: placeholder('Home Page description') },
   projects: { title: placeholder('Projects Page title'), description: placeholder('Projects Page description') },
   about: { title: placeholder('About Page title'), description: placeholder('About Page description') },
+  notFound: { title: placeholder('Not Found Page title'), description: placeholder('Not Found Page description') },
 } satisfies Record<PageId, PageMeta>;
