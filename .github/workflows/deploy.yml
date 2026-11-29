@@ -126,19 +126,24 @@ jobs:
           exit 1
       # Against this run's immutable deployment URL, so the check sees exactly this upload.
       - name: Site check (preview)
+        id: site-check
         env:
           URL: ${{ steps.preview.outputs.deployment-url }}
         run: pnpm run site-check "$URL"
-      # One sticky comment: edits the bot's last comment on the PR, or creates it.
+      # One sticky comment: edits the bot's last comment on the PR, or creates it. Also runs when the check failed,
+      # so the comment never claims an older commit passed while the Preview URL serves a failing one.
       - name: Comment the preview URL
+        if: always() && steps.preview.outcome == 'success'
         env:
+          CHECK_OUTCOME: ${{ steps.site-check.outcome }}
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PREVIEW_URL: ${{ steps.preview.outputs.preview-url }}
           DEPLOYMENT_URL: ${{ steps.preview.outputs.deployment-url }}
         run: |
-          body=$(printf 'Preview: %s\n\nThis commit (%s): %s\n\nThe Site check passed against this commit.' "$PREVIEW_URL" "$HEAD_SHA" "$DEPLOYMENT_URL")
+          if [ "$CHECK_OUTCOME" = "success" ]; then result="passed"; else result="did not pass ($CHECK_OUTCOME)"; fi
+          body=$(printf 'Preview: %s\n\nThis commit (%s): %s\n\nSite check: %s against this commit.' "$PREVIEW_URL" "$HEAD_SHA" "$DEPLOYMENT_URL" "$result")
           gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body "$body"
 
   # main only: a push (merge) or a manual redeploy. Queued, never cancelled mid-deploy. Rollback is manual.
