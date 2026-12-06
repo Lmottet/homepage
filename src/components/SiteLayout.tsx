@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { useLocation } from '@tanstack/react-router';
+import { Link, useLocation } from '@tanstack/react-router';
 
 import { profile } from '../content/profile';
 import { m } from '../paraglide/messages';
@@ -30,7 +30,13 @@ export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNo
         <div className='grid gap-8'>
           <div>
             <OwnerName />
-            <div className='text-muted'>{promptLine}</div>
+            {/* Links Home in the current Locale, styled as before. The nav's Home is the real link: this one is hidden
+                from assistive tech and the tab order, so nothing is announced or focused twice. */}
+            <div>
+              <Link to='/' aria-hidden='true' tabIndex={-1} className='text-muted no-underline hover:underline'>
+                {promptLine}
+              </Link>
+            </div>
           </div>
           <MainNav />
         </div>

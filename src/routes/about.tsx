@@ -103,7 +103,15 @@ function About() {
                     )}
                   </span>
                   <span data-influence-domain className='ml-auto text-[0.88em] whitespace-nowrap text-muted'>
-                    <Text value={influenceDomain(influence.url)} />
+                    {isPlaceholder(influence.url) ? (
+                      <Text value={influenceDomain(influence.url)} />
+                    ) : (
+                      // A second click target for the same URL, styled as before. The name is the real link: this one
+                      // is hidden from assistive tech and the tab order, so nothing is announced or focused twice.
+                      <a href={influence.url} aria-hidden='true' tabIndex={-1} className='text-inherit no-underline hover:underline'>
+                        <Text value={influenceDomain(influence.url)} />
+                      </a>
+                    )}
                   </span>
                 </li>
               );

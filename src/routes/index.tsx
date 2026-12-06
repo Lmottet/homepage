@@ -7,7 +7,9 @@ import { Text } from '../components/Text';
 import { initiatives } from '../content/initiatives';
 import { profile } from '../content/profile';
 import { projects } from '../content/projects';
+import { isPlaceholder, localize } from '../content/types';
 import { m } from '../paraglide/messages';
+import { getLocale } from '../paraglide/runtime';
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -16,6 +18,21 @@ export const Route = createFileRoute('/')({
 // Featured Initiatives, in file order: the evidence for the headline, so they come before Featured Projects.
 const featuredInitiatives = initiatives.filter((initiative) => initiative.featured);
 
+/** The headline, its first sentence ("Developer.") in the accent colour. The full stop stays in the text colour, so
+the sentence still visibly ends before the next one. A headline with a single sentence shows as plain text. */
+function Headline() {
+  const headline = localize(profile.headline, getLocale());
+  if (isPlaceholder(headline)) return <Text value={headline} />;
+  const end = headline.indexOf('. ');
+  if (end === -1) return <>{headline}</>;
+  return (
+    <>
+      <span className='text-accent'>{headline.slice(0, end)}</span>
+      {headline.slice(end)}
+    </>
+  );
+}
+
 function Home() {
   return (
     <div className='grid gap-12'>
@@ -23,7 +40,7 @@ function Home() {
         <Prompt command='whoami' />
         <h1 className='mt-2 mb-4 text-[1.9em] leading-tight font-semibold'>{profile.name}</h1>
         <p data-profile='headline' className='mt-0 mb-4'>
-          <Text value={profile.headline} />
+          <Headline />
         </p>
         <p data-profile='short-bio' className='m-0'>
           <Text value={profile.shortBio} />

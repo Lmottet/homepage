@@ -179,12 +179,20 @@ export default defineCheck('about', ({ site, localizedPages, test }) => {
         const name = exactlyOne(entry, '[data-influence-name]', where);
         assertShows(name, influence.name, `${where} name`);
         const links = entry.querySelectorAll('a');
+        const domain = exactlyOne(entry, '[data-influence-domain]', where);
         if (isPlaceholder(influence.url)) assert.equal(links.length, 0, `${where}: no link to a Placeholder URL`);
         else {
-          assert.equal(links.length, 1, `${where}: one link`);
-          assert.equal(links[0]?.getAttribute('href'), influence.url, `${where} href`);
+          // The name and the domain both link to the URL; the domain's link is a mouse target only.
+          assert.deepEqual(
+            links.map((link) => link.getAttribute('href')),
+            [influence.url, influence.url],
+            `${where}: name and domain link to the URL`,
+          );
+          const domainLink = exactlyOne(domain, 'a', `${where} domain`);
+          assert.equal(domainLink.getAttribute('aria-hidden'), 'true', `${where} domain link: aria-hidden`);
+          assert.equal(domainLink.getAttribute('tabindex'), '-1', `${where} domain link: out of the tab order`);
         }
-        assertShows(exactlyOne(entry, '[data-influence-domain]', where), influenceDomain(influence.url), `${where} domain`);
+        assertShows(domain, influenceDomain(influence.url), `${where} domain`);
         const notes = entry.querySelectorAll('[data-influence-note]');
         if (influence.note === undefined) assert.equal(notes.length, 0, `${where}: no note`);
         else {
