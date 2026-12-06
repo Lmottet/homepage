@@ -16,8 +16,8 @@ const WEBSITE_ID = `${SITE}/#website`;
 const FORBIDDEN_PERSON_KEYS = ['jobTitle', 'worksFor', 'alumniOf', 'email', 'address'];
 
 const CANONICALS: Readonly<Record<string, readonly string[]>> = {
-  en: [`${SITE}/`, `${SITE}/projects`, `${SITE}/about`],
-  fr: [`${SITE}/fr`, `${SITE}/fr/projects`, `${SITE}/fr/about`],
+  en: [`${SITE}/`, `${SITE}/about`, `${SITE}/projects`],
+  fr: [`${SITE}/fr`, `${SITE}/fr/about`, `${SITE}/fr/projects`],
 };
 
 const PAGES: readonly { path: string; locale: string; canonical: string; type: string }[] = [

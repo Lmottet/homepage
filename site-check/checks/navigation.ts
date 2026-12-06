@@ -80,8 +80,8 @@ export default defineCheck('navigation', ({ site, localizedPages, test }) => {
       nav?.querySelectorAll('a[data-page-id]').map((link) => [link.getAttribute('href'), link.getAttribute('aria-current') ?? null]),
       [
         ['/fr', null],
-        ['/fr/projects', 'page'],
         ['/fr/about', null],
+        ['/fr/projects', 'page'],
       ],
     );
   });

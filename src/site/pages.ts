@@ -21,14 +21,14 @@ export const pages = [
     inNav: true,
   },
   {
-    id: 'projects',
-    path: '/projects',
+    id: 'about',
+    path: '/about',
     indexable: true,
     inNav: true,
   },
   {
-    id: 'about',
-    path: '/about',
+    id: 'projects',
+    path: '/projects',
     indexable: true,
     inNav: true,
   },

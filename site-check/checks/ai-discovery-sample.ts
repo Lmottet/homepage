@@ -99,8 +99,8 @@ const LLMS_EN = `# Sample Person
 ## Pages
 
 - [Sample home](${SITE}/)
-- [Projects](${SITE}/projects): Every project.
 - [About](${SITE}/about)
+- [Projects](${SITE}/projects): Every project.
 
 ## Projects
 
@@ -131,8 +131,8 @@ const LLMS_FR = `# Sample Person
 ## Pages
 
 - [Accueil exemple](${SITE}/fr)
-- [Projets](${SITE}/fr/projects): Tous les projets.
 - [À propos](${SITE}/fr/about)
+- [Projets](${SITE}/fr/projects): Tous les projets.
 
 ## Projets
 
