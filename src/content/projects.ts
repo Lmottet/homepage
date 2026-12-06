@@ -17,7 +17,7 @@ export interface Project {
   name: Localized<string>;
   /** YYYY, invariant across Locales. */
   year: string | Placeholder;
-  /** Tech names, invariant across Locales, in file order. */
+  /** Tech names, invariant across Locales, in file order: back end, then web, then mobile, then infrastructure. */
   tech: readonly (string | Placeholder)[];
   /** In file order. */
   links: readonly ProjectLink[];
@@ -30,10 +30,30 @@ export interface Project {
 
 export const projects = [
   {
+    id: 'homepage',
+    name: { en: 'This site', fr: 'Ce site' },
+    year: '2026',
+    tech: ['TanStack Start', 'React', 'TypeScript', 'Tailwind CSS', 'Paraglide', 'Cloudflare Workers'],
+    links: [{ kind: 'repo', url: 'https://github.com/Lmottet/homepage' }],
+    featured: false,
+    summary: {
+      en: 'My personal site, in English and French: a static, prerendered site styled like a terminal.',
+      fr: 'Mon site personnel, en anglais et en français : un site statique, prérendu, au style d’un terminal.',
+    },
+    description: {
+      en: `Every page is prerendered at build time with TanStack Start and served as static assets on Cloudflare Workers, with no server code. Translations go through Paraglide, and each page has its English and French twin.
+
+Before each deployment, a Site check written for the project tests the built site over HTTP: redirects, headers, meta tags, sitemap, structured data and llms.txt, plus a guard against unfinished content. Continuous integration publishes a preview for every pull request and runs the same check against it.`,
+      fr: `Chaque page est prérendue au build avec TanStack Start et servie comme fichiers statiques sur Cloudflare Workers, sans code serveur. Les traductions passent par Paraglide, et chaque page a sa jumelle en anglais et en français.
+
+Avant chaque déploiement, un Site check écrit pour le projet teste le site construit en HTTP : redirections, en-têtes, balises meta, sitemap, données structurées et llms.txt, plus un garde-fou contre le contenu inachevé. L'intégration continue publie une préversion pour chaque pull request et y lance le même contrôle.`,
+    },
+  },
+  {
     id: 'mentoring-platform',
     name: { en: 'Mentoring platform', fr: 'Plateforme de mentorat' },
     year: '2026',
-    tech: ['.NET', 'Next.js', 'Terraform', 'OpenTelemetry', 'Sentry'],
+    tech: ['.NET / C#', 'Next.js', 'Terraform', 'Sentry'],
     links: [],
     featured: false,
     summary: {
@@ -53,18 +73,18 @@ Ma contribution principale a été une refonte technique : correction de failles
     id: 'maintenance-planning',
     name: { en: 'Industrial maintenance planning', fr: 'Planification de la maintenance industrielle' },
     year: '2026',
-    tech: ['.NET', 'SQL Server', 'React', 'TanStack Router', 'Expo', 'Terraform'],
+    tech: ['.NET / C#', 'SQL Server', 'React', 'TanStack Router', 'Expo', 'Terraform'],
     links: [],
     featured: false,
     summary: {
-      en: 'The rebuild of an industrial plant’s maintenance planning app, from legacy PHP to .NET and React.',
-      fr: 'La reconstruction de l’application de planification de la maintenance d’un site industriel, d’un PHP historique vers .NET et React.',
+      en: 'The rebuild of an industrial plant’s maintenance planning app, from legacy PHP to .NET / C# and React.',
+      fr: 'La reconstruction de l’application de planification de la maintenance d’un site industriel, d’un PHP historique vers .NET / C# et React.',
     },
     description: {
-      en: `The plant planned its maintenance in a legacy PHP and MariaDB app: projects split into phases, work orders and tasks, all attached to the plant's equipment tree. We rebuilt it on .NET, SQL Server and React, reconstructing the business rules by reverse-engineering the old interface, its database and a handful of written documents.
+      en: `The plant planned its maintenance in a legacy PHP and MariaDB app. We migrated it to a modern stack, rewriting it on .NET / C#, SQL Server and React.
 
 I was one of its two main developers: screens, data migration, user rights, and the Azure setup.`,
-      fr: `Le site planifiait sa maintenance dans une application PHP et MariaDB historique : des projets découpés en phases, ordres de travail et tâches, tous rattachés à l'arborescence des équipements du site. Nous l'avons reconstruite en .NET, SQL Server et React, en retrouvant les règles métier par rétro-ingénierie de l'ancienne interface, de sa base de données et de quelques documents écrits.
+      fr: `Le site planifiait sa maintenance dans une application PHP et MariaDB historique. Nous l'avons migrée vers une stack moderne, en la réécrivant en .NET / C#, SQL Server et React.
 
 J'en ai été l'un des deux principaux développeurs : écrans, migration des données, gestion des droits et mise en place sur Azure.`,
     },
@@ -73,7 +93,7 @@ J'en ai été l'un des deux principaux développeurs : écrans, migration des do
     id: 'workshop-management',
     name: { en: 'Heavy-vehicle workshop management platform', fr: "Plateforme de gestion d'ateliers poids lourds" },
     year: '2026',
-    tech: ['React Native', 'Expo', 'React', 'TanStack Router', 'Mantine', 'Vite', '.NET', 'Terraform'],
+    tech: ['.NET / C#', 'React', 'TanStack Router', 'Mantine', 'Vite', 'React Native', 'Expo', 'Terraform'],
     links: [],
     featured: true,
     summary: {
@@ -83,17 +103,17 @@ J'en ai été l'un des deux principaux développeurs : écrans, migration des do
     description: {
       en: `Truck and bus workshops ran on several separate legacy systems, glued together by email. This platform gives them a single, real-time view: repair orders from creation to closing, time tracking per job, vehicle-specific inspection checklists, parts orders, approvals, and photos and videos attached to the work. It handles around 10,000 repair orders a year, day and night.
 
-Mechanics use a React Native tablet app; managers and the front desk use a React web dashboard, which also runs on always-on screens in the workshop. Both talk to a .NET API, deployed with Terraform. I was the main contributor, on the apps, the API and the infrastructure.`,
+Mechanics use a React Native tablet app; managers and the front desk use a React web dashboard, which also runs on always-on screens in the workshop. Both talk to a .NET / C# API, deployed with Terraform. I was the main contributor, on the apps, the API and the infrastructure.`,
       fr: `Les ateliers camions et bus tournaient sur plusieurs systèmes historiques séparés, reliés par e-mail. Cette plateforme leur donne une vue unique et en temps réel : ordres de réparation de la création à la clôture, pointage du temps par tâche, checklists d'inspection adaptées au véhicule, commandes de pièces, validations, et photos et vidéos jointes au travail. Elle traite environ 10 000 ordres de réparation par an, de jour comme de nuit.
 
-Les mécaniciens utilisent une application tablette React Native ; les responsables et l'accueil, un tableau de bord web React, qui tourne aussi sur des écrans allumés en permanence dans l'atelier. Les deux s'appuient sur une API .NET, déployée avec Terraform. J'en ai été le principal contributeur, sur les applications, l'API et l'infrastructure.`,
+Les mécaniciens utilisent une application tablette React Native ; les responsables et l'accueil, un tableau de bord web React, qui tourne aussi sur des écrans allumés en permanence dans l'atelier. Les deux s'appuient sur une API .NET / C#, déployée avec Terraform. J'en ai été le principal contributeur, sur les applications, l'API et l'infrastructure.`,
     },
   },
   {
     id: 'meal-vouchers',
     name: { en: 'Digital voucher management platform', fr: 'Plateforme de gestion de chèques-repas numériques' },
     year: '2023',
-    tech: ['.NET', 'C#', 'Next.js', 'React', 'TypeScript', 'Mantine', 'Expo', 'Azure', 'Salt Edge'],
+    tech: ['.NET / C#', 'Salt Edge', 'Next.js', 'React', 'TypeScript', 'Mantine', 'Expo', 'Azure'],
     links: [],
     featured: true,
     summary: {
@@ -103,12 +123,12 @@ Les mécaniciens utilisent une application tablette React Native ; les responsab
     description: {
       en: `Instead of paper vouchers, users connect their bank account through Salt Edge, a PSD2 provider. Business rules set by the platform admin decide, from those transactions, what refunds and cashback each user is entitled to, and the platform prepares the bank transfers that pay them out.
 
-One Next.js app serves end users, employer admins and the platform back office, with an Expo mobile app on top. Behind them, a .NET 8 API checks authorisation and exposes the data, and Azure Functions run the data processing: synchronisation, qualification, derivation. Everything runs on Azure: App Service, Functions, SQL Database, Service Bus.
+One Next.js app serves end users, employer admins and the platform back office, with an Expo mobile app on top. Behind them, a .NET / C# API checks authorisation and exposes the data, and Azure Functions run the data processing: synchronisation, qualification, derivation. Everything runs on Azure: App Service, Functions, SQL Database, Service Bus.
 
 I took it from first analysis to production: specifications, estimates, development, testing, infrastructure, continuous integration and deployment. I wrote the largest share of its code, and almost all of the mobile app.`,
       fr: `Plus de chèques papier : les utilisateurs connectent leur compte bancaire via Salt Edge, un prestataire PSD2. Des règles métier définies par l'administrateur de la plateforme déterminent, à partir de ces transactions, les remboursements et le cashback auxquels chaque utilisateur a droit, et la plateforme prépare les virements qui les versent.
 
-Une seule application Next.js sert les utilisateurs, les administrateurs côté employeur et le back-office de la plateforme, complétée par une application mobile Expo. Derrière, une API .NET 8 vérifie les autorisations et expose les données, et des Azure Functions traitent les données : synchronisation, qualification, dérivation. Le tout tourne sur Azure : App Service, Functions, SQL Database, Service Bus.
+Une seule application Next.js sert les utilisateurs, les administrateurs côté employeur et le back-office de la plateforme, complétée par une application mobile Expo. Derrière, une API .NET / C# vérifie les autorisations et expose les données, et des Azure Functions traitent les données : synchronisation, qualification, dérivation. Le tout tourne sur Azure : App Service, Functions, SQL Database, Service Bus.
 
 Je l'ai menée de la première analyse jusqu'à la production : spécifications, estimations, développement, tests, infrastructure, intégration continue et déploiement. J'en ai écrit la plus grande part du code, et presque toute l'application mobile.`,
     },
@@ -117,7 +137,7 @@ Je l'ai menée de la première analyse jusqu'à la production : spécifications,
     id: 'employee-mobility',
     name: { en: 'Remote work management platform', fr: 'Plateforme de gestion du télétravail' },
     year: '2023',
-    tech: ['.NET', 'React', 'JavaScript', 'Bootstrap', 'Power BI'],
+    tech: ['.NET / C#', 'React', 'JavaScript', 'Bootstrap', 'Power BI'],
     links: [],
     featured: false,
     summary: {
