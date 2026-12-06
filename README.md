@@ -84,7 +84,7 @@ every Placeholder is replaced.
 
 ## Adding a Project
 
-Append an entry to `projects` in `src/content/projects.ts`: a unique `id` (stable, never shown), `name`, `year`,
+Append an entry to `projects` in `src/content/projects.ts`: a unique `id` (stable, never shown), `name` (translated), `year`,
 `tech`, `links`, `featured`, `summary` and optionally `description`. `featured: true` also shows it on Home; there is
 no cap, and both lists keep file order. A link `kind` is `repo`, `live` or `article`, labelled by the UI String
 `project_link_<kind>`. A new kind means adding it to `ProjectLinkKind` plus `project_link_<kind>` in both message files.

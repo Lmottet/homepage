@@ -1,7 +1,7 @@
 // Initiatives: work the owner drove that changed how a team builds software (a stack direction, a dev practice).
 // Shown on the About Page, in file order. Never tied to an org, a role or dates: the type has no field for them.
 // Every entry stays a Placeholder until the owner writes it. Never invent personal Content.
-import { placeholder, type Localized, type Placeholder, type Prose } from './types.ts';
+import { type Localized, type Placeholder, type Prose } from './types.ts';
 
 export interface Initiative {
   title: Localized<string>;
@@ -12,12 +12,75 @@ export interface Initiative {
 
 export const initiatives = [
   {
-    title: placeholder('Initiative title'),
-    description: placeholder('what changed in how the team builds software, and why'),
-    tech: [placeholder('tech'), placeholder('tech')],
+    title: { en: 'React, one component at a time', fr: 'React, un composant à la fois' },
+    description: {
+      en: `I brought React to a team that built on ASP.NET. Instead of a rewrite, I mounted React components inside the existing ASP pages, the same gradual path that worked for React at Meta.
+
+It worked, and React became our default for every new project. I set up the tooling and the practices around it, following the industry standard as it moved: ESLint, Prettier and webpack first, then Next.js, then Vite with TanStack Router. We have built close to 20 React apps since.`,
+      fr: `J'ai fait entrer React dans une équipe qui travaillait en ASP.NET. Plutôt que de tout réécrire, j'ai intégré des composants React dans les pages ASP existantes, la même approche progressive qui a réussi à React chez Meta.
+
+Ça a marché, et React est devenu notre choix par défaut pour chaque nouveau projet. J'ai mis en place l'outillage et les bonnes pratiques autour, en suivant les standards du moment : ESLint, Prettier et webpack d'abord, puis Next.js, puis Vite avec TanStack Router. Nous avons construit près de 20 applications React depuis.`,
+    },
+    tech: ['React', 'ASP.NET', 'ESLint', 'Prettier', 'webpack', 'Next.js', 'Vite', 'TanStack Router'],
   },
   {
-    title: placeholder('Initiative title'),
-    description: placeholder('what changed in how the team builds software, and why'),
+    title: { en: 'React Native for mobile', fr: 'React Native pour le mobile' },
+    description: {
+      en: 'I built our first React Native app and set up the practices that came with it. React Native became our default for mobile development, and we are now nearing 10 mobile apps.',
+      fr: "J'ai construit notre première application React Native et mis en place les bonnes pratiques qui vont avec. React Native est devenu notre choix par défaut pour le mobile, et nous approchons aujourd'hui des 10 applications mobiles.",
+    },
+    tech: ['React Native'],
+  },
+  {
+    title: { en: 'From Azure DevOps to GitHub', fr: "D'Azure DevOps à GitHub" },
+    description: {
+      en: "As AI spread through our work, I led the move from Azure DevOps to GitHub, to take advantage of GitHub Copilot's coding agents. I was the main driver behind the new CI/CD practices and models that came with it, moving us from Azure Pipelines to GitHub Actions.",
+      fr: "Avec l'arrivée de l'IA dans notre travail, j'ai mené le passage d'Azure DevOps à GitHub, pour tirer parti des agents de code de GitHub Copilot. J'ai été le principal moteur des nouvelles pratiques et des nouveaux modèles de CI/CD qui ont suivi, en passant d'Azure Pipelines à GitHub Actions.",
+    },
+    tech: ['GitHub', 'GitHub Actions', 'GitHub Copilot'],
+  },
+  {
+    title: { en: 'Infrastructure as code with Terraform', fr: 'Infrastructure as code avec Terraform' },
+    description: {
+      en: 'I used the move to GitHub to bring in Terraform. It standardised how we build infrastructure, made deployments easier, and built trust in our security practices on the infrastructure side. Half our projects moved to Terraform in a single year.',
+      fr: "J'ai profité du passage à GitHub pour adopter Terraform. Il a standardisé notre façon de construire l'infrastructure, simplifié les déploiements et renforcé la confiance dans nos pratiques de sécurité côté infrastructure. La moitié de nos projets est passée à Terraform en une seule année.",
+    },
+    tech: ['Terraform'],
+  },
+  {
+    title: { en: 'A shared library instead of copy-paste', fr: 'Une bibliothèque partagée plutôt que du copier-coller' },
+    description: {
+      en: `Every project kept rebuilding the same plumbing, so I created our internal .NET library, and I am its sole maintainer. One NuGet package covers transactional and scheduled emails, scheduled reports delivered as spreadsheets, Liquid templating, and composable prompts for LLM features, on ASP.NET and Azure Functions.
+
+Projects plug it in instead of rewriting it, and a fix or an improvement reaches all of them at once.`,
+      fr: `Chaque projet reconstruisait la même tuyauterie : j'ai donc créé notre bibliothèque .NET interne, dont je suis l'unique mainteneur. Un seul package NuGet couvre les e-mails transactionnels et planifiés, les rapports planifiés livrés sous forme de tableurs, le templating Liquid et la composition de prompts pour les fonctionnalités à base de LLM, sur ASP.NET et Azure Functions.
+
+Les projets la branchent au lieu de la réécrire, et un correctif ou une amélioration leur parvient à tous d'un coup.`,
+    },
+    tech: ['.NET', 'NuGet', 'Azure Functions', 'Liquid'],
+  },
+  {
+    title: { en: 'One template for every new project', fr: 'Un template pour chaque nouveau projet' },
+    description: {
+      en: `I built the fullstack template new products start from, so a project begins with our best practices already in place rather than a blank page.
+
+It covers the whole stack: a .NET API with authentication and database migrations, Azure Functions, a React web app and an admin console, an Expo mobile app, and Terraform for the infrastructure. A complete example runs through every layer as the pattern to copy, and a setup guide takes a fresh clone all the way to a deployed project.`,
+      fr: `J'ai construit le template fullstack dont partent les nouveaux produits, pour qu'un projet démarre avec nos bonnes pratiques déjà en place plutôt qu'avec une page blanche.
+
+Il couvre toute la stack : une API .NET avec authentification et migrations de base de données, des Azure Functions, une application web React et une console d'administration, une application mobile Expo, et Terraform pour l'infrastructure. Un exemple complet traverse chaque couche comme modèle à reproduire, et un guide d'installation mène d'un clone tout neuf jusqu'à un projet déployé.`,
+    },
+    tech: ['.NET', 'React', 'Expo', 'Azure Functions', 'Terraform'],
+  },
+  {
+    title: { en: 'Shared AI skills for the whole team', fr: "Des skills d'IA partagés par toute l'équipe" },
+    description: {
+      en: `As AI coding agents became part of daily work, I gathered our team's know-how into shared skills, packaged as a Claude Code plugin: preferred libraries per stack, how we layer a .NET API, how we structure React and Expo apps, our git workflow.
+
+Projects rely on them instead of copy-pasting the same guidance, specialised knowledge lives in one place, and a release flow means everyone gets an update only once it is ready.`,
+      fr: `Quand les agents de code IA sont entrés dans le travail quotidien, j'ai rassemblé le savoir-faire de l'équipe en skills partagés, distribués sous forme de plugin Claude Code : bibliothèques préférées par stack, découpage en couches d'une API .NET, structure des applications React et Expo, workflow git.
+
+Les projets s'appuient dessus au lieu de recopier les mêmes consignes, le savoir spécialisé vit en un seul endroit, et un circuit de release fait que chacun ne reçoit une mise à jour qu'une fois prête.`,
+    },
+    tech: ['Claude Code'],
   },
 ] satisfies Initiative[];

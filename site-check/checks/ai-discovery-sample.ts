@@ -30,7 +30,7 @@ const SAMPLE: DiscoveryContent = {
   projects: [
     {
       id: 'sample-app',
-      name: 'Sample App',
+      name: { en: 'Sample App', fr: 'Appli exemple' },
       year: '2024',
       tech: ['React', placeholder('tech')],
       links: [
@@ -50,7 +50,15 @@ const SAMPLE: DiscoveryContent = {
       featured: false,
       summary: { en: 'Never shown.', fr: 'Jamais affiché.' },
     },
-    { id: 'bare', name: 'Bare Tool', year: placeholder('YYYY'), tech: [], links: [], featured: false, summary: placeholder('summary') },
+    {
+      id: 'bare',
+      name: { en: 'Bare Tool', fr: 'Outil nu' },
+      year: placeholder('YYYY'),
+      tech: [],
+      links: [],
+      featured: false,
+      summary: placeholder('summary'),
+    },
   ],
   initiatives: [
     {
@@ -121,8 +129,8 @@ const LLMS_FR = `# Sample Person
 
 ## Projets
 
-- [Sample App](https://app.example.com/): Une appli exemple. (2024, React)
-- [Bare Tool](${SITE}/fr/projects)
+- [Appli exemple](https://app.example.com/): Une appli exemple. (2024, React)
+- [Outil nu](${SITE}/fr/projects)
 
 ## Initiatives
 

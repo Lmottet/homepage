@@ -154,7 +154,7 @@ export function llmsTxt(locale: Locale, pageLabels: Readonly<Record<IndexablePag
       heading.projects,
       present(
         projects.map((project) => {
-          const name = real(project.name);
+          const name = realIn(project.name, locale);
           if (name === undefined) return;
           const url = realItems(project.links.map((link) => link.url))[0] ?? canonicalUrl('/projects', locale);
           const description = realIn(project.description, locale);

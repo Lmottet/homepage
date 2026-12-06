@@ -26,7 +26,7 @@ function assertEntries(list: HTMLElement, expected: readonly Project[], locale: 
     const entry = entries[index];
     assert.ok(entry);
     const where = `${project.id} on ${path}`;
-    assertShows(exactlyOne(entry, '[data-project-field="name"]', where), project.name, `name of ${where}`);
+    assertShows(exactlyOne(entry, '[data-project-field="name"]', where), localize(project.name, locale), `name of ${where}`);
     assertShows(exactlyOne(entry, '[data-project-field="year"]', where), project.year, `year of ${where}`);
     assertShows(exactlyOne(entry, '[data-project-field="summary"]', where), localize(project.summary, locale), `summary of ${where}`);
     const tech = exactlyOne(entry, '[data-project-tech]', where).querySelectorAll('li');

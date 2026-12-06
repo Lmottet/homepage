@@ -17,6 +17,20 @@ export function influenceDomain(url: Url): string | Placeholder {
 }
 
 export const influences = [
-  { name: placeholder('book, talk or person'), url: placeholder('link URL'), note: placeholder('why it matters, one line') },
-  { name: placeholder('blog or site'), url: placeholder('link URL'), note: placeholder('why it matters, one line') },
+  {
+    name: 'Matt Pocock',
+    url: 'https://github.com/mattpocock',
+    note: {
+      en: 'I followed him from the day I chose TypeScript for our first React projects, and learned a lot from him. He also taught me much of what I know about AI-based engineering: my daily workflow leans heavily on his skills.',
+      fr: "Je le suis depuis que j'ai choisi TypeScript pour nos premiers projets React, et j'ai beaucoup appris de lui. Il m'a aussi appris une bonne part de ce que je sais de l'ingénierie avec l'IA : mon workflow quotidien repose largement sur ses skills.",
+    },
+  },
+  {
+    name: 'Alexandre Grison',
+    url: 'https://github.com/agrison',
+    note: {
+      en: 'A close colleague who mentored me early on. I learned a lot from him, and from his mindset about code and self-improvement.',
+      fr: "Un collègue proche qui m'a servi de mentor à mes débuts. J'ai beaucoup appris de lui, et de son état d'esprit sur le code et l'amélioration continue.",
+    },
+  },
 ] satisfies Influence[];
