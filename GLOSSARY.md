@@ -26,4 +26,7 @@ _Avoid_: CV, résumé
 
 **Placeholder**: Content clearly marked as not yet written by the owner. Personal facts are never invented; they are Placeholders until the owner supplies them.
 
+**Pixel**: the owner's cat (a grey tabby), drawn as a small animated character that lives on the Site. He is decoration, not Content: he carries no information a visitor needs.
+_Avoid_: mascot, pet, avatar (the avatar is the owner's photo); bare "pixel" for the screen unit (say "px")
+
 _Avoid_: "route" for Page (a route is an implementation detail); "translation" for Locale.

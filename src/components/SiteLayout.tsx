@@ -7,6 +7,7 @@ import { m } from '../paraglide/messages';
 import { SITE_URL } from '../site/config';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MainNav } from './MainNav';
+import { Pixel } from './Pixel';
 
 const promptLine = `~/${new URL(SITE_URL).host}`;
 
@@ -18,6 +19,7 @@ function OwnerName() {
 // Desktop (`md` and up): a 240px sticky sidebar with name, prompt line, nav and, at its foot, `menuExtra` and the switcher.
 // Below `md`: a top bar whose "menu" opens the nav, switcher and `menuExtra` (a `<details>`, so it works without JavaScript).
 // `menuExtra` is the slot for what the navigation carries on every Page (the socials).
+// Pixel, the owner's cat, sleeps at the sidebar foot and, below `md`, on the top bar's bottom line.
 export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNode; menuExtra?: ReactNode }>) {
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
@@ -31,6 +33,7 @@ export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNo
           <MainNav />
         </div>
         <div className='grid gap-4'>
+          <Pixel place='sidebar' />
           {menuExtra}
           <LanguageSwitcher />
         </div>
@@ -38,8 +41,9 @@ export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNo
 
       {/* Keyed on the path so the menu closes after an in-app navigation. */}
       <details key={pathname} className='group border-b border-line md:hidden'>
-        <summary className='flex cursor-pointer list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden'>
+        <summary className='relative flex cursor-pointer list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden'>
           <OwnerName />
+          <Pixel place='bar' />
           <span className='rounded-console border border-line px-3 py-0.5'>
             <span className='group-open:hidden'>{m.menu_open()}</span>
             <span className='hidden group-open:inline'>{m.menu_close()}</span>

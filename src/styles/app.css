@@ -3,6 +3,7 @@
    between the two environments and leave the prerendered HTML pointing at a missing stylesheet. */
 @source not '../../dist';
 @import './fonts.css';
+@import './pixel.css';
 
 /* Console tokens (variant A). Dark first, mirrored to light through the system preference. No toggle. */
 :root {

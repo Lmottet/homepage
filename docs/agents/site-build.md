@@ -85,6 +85,13 @@ pnpm is pinned through `packageManager`. If `pnpm` is not on PATH, use `npx pnpm
   header is comma-joined, so never set one header in two rules that match the same path. The
   `headers` Site check holds the expected values; change both together. No `script-src`: see #11 first.
 - **Styles**: `src/styles/app.css` holds the Console tokens (mapped into Tailwind with `@theme inline`) and the fontsource imports.
+- **Pixel** (#43), the owner's cat: `src/components/Pixel.tsx` (the drawing as JSX, the click/tap wake and the
+  once-per-visit greeting) and `src/styles/pixel.css` (palette derived from the Console tokens; every motion keyed on
+  `data-state`, under `prefers-reduced-motion: no-preference`). `SiteLayout` renders two instances
+  (`data-place="sidebar"|"bar"`), so the clip id comes from `useId`, and only the instance on screen greets. The `pixel`
+  check pins the markup: decorative, loads nothing, at most 3 KB gzipped, never named in the JSON-LD or `llms.txt`.
+  Motion, greeting, the top-bar tap and print are checked by hand. He leaves the sidebar below 560px of window height,
+  which fits up to five socials: measure again (see `pixel.css`) when socials or nav entries are added.
 
 ## Content foundation
 
