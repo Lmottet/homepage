@@ -90,22 +90,6 @@ Les mécaniciens utilisent une application tablette React Native ; les responsab
     },
   },
   {
-    id: 'employee-mobility',
-    name: { en: 'Remote work management platform', fr: 'Plateforme de gestion du télétravail' },
-    year: '2023',
-    tech: ['.NET', 'React', 'JavaScript', 'Bootstrap', 'Power BI'],
-    links: [],
-    featured: false,
-    summary: {
-      en: 'A B2B platform to manage where employees work, on the web and on mobile.',
-      fr: 'Une plateforme B2B pour gérer où travaillent les employés, sur le web et sur mobile.',
-    },
-    description: {
-      en: 'A web app hosted on Azure and a mobile app in the stores, with Power BI reports that each user can shape to their needs. I analysed the existing stack and designed the strategy to migrate it, and I fixed bugs and added features along the way.',
-      fr: "Une application web hébergée sur Azure et une application mobile sur les stores, avec des rapports Power BI que chaque utilisateur adapte à ses besoins. J'ai analysé la stack existante et conçu la stratégie pour la migrer, tout en corrigeant des bugs et en ajoutant des fonctionnalités.",
-    },
-  },
-  {
     id: 'meal-vouchers',
     name: { en: 'Digital voucher management platform', fr: 'Plateforme de gestion de chèques-repas numériques' },
     year: '2023',
@@ -127,6 +111,22 @@ I took it from first analysis to production: specifications, estimates, developm
 Une seule application Next.js sert les utilisateurs, les administrateurs côté employeur et le back-office de la plateforme, complétée par une application mobile Expo. Derrière, une API .NET 8 vérifie les autorisations et expose les données, et des Azure Functions traitent les données : synchronisation, qualification, dérivation. Le tout tourne sur Azure : App Service, Functions, SQL Database, Service Bus.
 
 Je l'ai menée de la première analyse jusqu'à la production : spécifications, estimations, développement, tests, infrastructure, intégration continue et déploiement. J'en ai écrit la plus grande part du code, et presque toute l'application mobile.`,
+    },
+  },
+  {
+    id: 'employee-mobility',
+    name: { en: 'Remote work management platform', fr: 'Plateforme de gestion du télétravail' },
+    year: '2023',
+    tech: ['.NET', 'React', 'JavaScript', 'Bootstrap', 'Power BI'],
+    links: [],
+    featured: false,
+    summary: {
+      en: 'A B2B platform to manage where employees work, on the web and on mobile.',
+      fr: 'Une plateforme B2B pour gérer où travaillent les employés, sur le web et sur mobile.',
+    },
+    description: {
+      en: 'A web app hosted on Azure and a mobile app in the stores, with Power BI reports that each user can shape to their needs. I analysed the existing stack and designed the strategy to migrate it, and I fixed bugs and added features along the way.',
+      fr: "Une application web hébergée sur Azure et une application mobile sur les stores, avec des rapports Power BI que chaque utilisateur adapte à ses besoins. J'ai analysé la stack existante et conçu la stratégie pour la migrer, tout en corrigeant des bugs et en ajoutant des fonctionnalités.",
     },
   },
   {
