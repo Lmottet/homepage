@@ -90,22 +90,6 @@ Les mécaniciens utilisent une application tablette React Native ; les responsab
     },
   },
   {
-    id: 'government-captcha',
-    name: { en: 'Government CAPTCHA service', fr: "Service CAPTCHA pour l'État" },
-    year: '2024',
-    tech: ['.NET', 'REST API', 'JavaScript', 'Bootstrap'],
-    links: [],
-    featured: false,
-    summary: {
-      en: 'A CAPTCHA system built for a government, to tell people from bots.',
-      fr: 'Un système de CAPTCHA conçu pour un gouvernement, pour distinguer les humains des robots.',
-    },
-    description: {
-      en: 'I worked on it from analysis and specifications to estimates, development, testing and deployment.',
-      fr: "J'y ai travaillé de l'analyse et des spécifications jusqu'aux estimations, au développement, aux tests et au déploiement.",
-    },
-  },
-  {
     id: 'employee-mobility',
     name: { en: 'Remote work management platform', fr: 'Plateforme de gestion du télétravail' },
     year: '2023',
