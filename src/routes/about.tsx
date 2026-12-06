@@ -27,7 +27,8 @@ function About() {
     <div>
       <Prompt command='cat about.md' />
       <div className='mt-2 grid gap-12'>
-        <AboutSection id='bio' heading={m.about_bio_heading()}>
+        {/* The Page's h1 heads the bio: a separate "Bio" label right under it would say the same thing twice. */}
+        <AboutSection id='bio' heading={m.about_heading()} level={1}>
           <div data-profile='bio' className='grid gap-4'>
             <Prose value={profile.bio} />
           </div>
@@ -112,12 +113,13 @@ function About() {
   );
 }
 
-function AboutSection({ id, heading, children }: Readonly<{ id: string; heading: string; children: ReactNode }>) {
+function AboutSection({ id, heading, level = 2, children }: Readonly<{ id: string; heading: string; level?: 1 | 2; children: ReactNode }>) {
+  const Heading = level === 1 ? 'h1' : 'h2';
   return (
     <section data-about-section={id} aria-labelledby={`about-${id}`}>
-      <h2 id={`about-${id}`} className='mb-4 border-b border-line pb-2 text-[0.8em] font-semibold tracking-label uppercase'>
+      <Heading id={`about-${id}`} className='mb-4 border-b border-line pb-2 text-[0.8em] font-semibold tracking-label uppercase'>
         {heading}
-      </h2>
+      </Heading>
       {children}
     </section>
   );

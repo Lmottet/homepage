@@ -1,6 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "about_bio_heading": "Bio",
+  "about_heading": "À propos",
   "about_initiatives_heading": "Initiatives",
   "about_stack_heading": "Stack",
   "about_influences_heading": "Influences",
