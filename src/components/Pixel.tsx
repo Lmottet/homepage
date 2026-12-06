@@ -78,7 +78,6 @@ export function Pixel({ place }: Readonly<{ place: 'sidebar' | 'bar' }>) {
   return (
     <span ref={ref} className='pixel' data-pixel data-place={place} data-state={state} aria-hidden='true' onClick={wake}>
       <svg viewBox='0 0 120 62' focusable='false'>
-        <ellipse className='ground' cx='63' cy='60.8' rx='45' ry='1.5' />
         <g className='body'>
           <clipPath id={clip}>
             <path d={BODY} />

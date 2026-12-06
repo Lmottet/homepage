@@ -68,7 +68,9 @@ function About() {
                 <div data-stack-label className='text-[0.8em] tracking-label text-muted uppercase'>
                   <Text value={category.label} />
                 </div>
-                <ul className='mt-2 mb-0 list-none p-0'>
+                {/* One item per line from `md`; below it a wrapping row, like a project's tech, so the stack stays short.
+                    The 2ch gap (two spaces) keeps multi-word items such as "Spring Boot" apart from their neighbours. */}
+                <ul className='mt-2 mb-0 flex list-none flex-wrap gap-x-[2ch] p-0 md:block'>
                   {category.items.map((item, itemIndex) => (
                     // eslint-disable-next-line @eslint-react/no-array-index-key
                     <li key={itemIndex} data-stack-item>

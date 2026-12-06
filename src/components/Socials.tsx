@@ -17,32 +17,41 @@ const icons: Readonly<Record<string, { viewBox: string; path: string }>> = {
   },
 };
 
-/** The network as an icon with its name kept for screen readers, or as plain text when there is no icon for it. */
-function Network({ network }: Readonly<{ network: (typeof profile.socials)[number]['network'] }>): ReactNode {
-  const icon = isPlaceholder(network) ? undefined : icons[network];
-  if (icon === undefined) return <Text value={network} />;
+type Social = (typeof profile.socials)[number];
+
+/** One social on two columns, like a nav entry: the icon hangs in a 2ch gutter (where the nav puts its `> `), so the
+handle starts on the same line as the nav labels. A network without an icon shows its name before the handle instead. */
+function Label({ social }: Readonly<{ social: Social }>): ReactNode {
+  const icon = isPlaceholder(social.network) ? undefined : icons[social.network];
   return (
-    <>
-      <svg aria-hidden='true' focusable='false' viewBox={icon.viewBox} className='size-[1.05em] shrink-0 fill-current'>
-        <path d={icon.path} />
-      </svg>
-      <span className='sr-only'>
-        <Text value={network} />
-      </span>
-    </>
+    <span className='grid grid-cols-[2ch_auto] items-center justify-start whitespace-nowrap'>
+      {icon === undefined ? (
+        <span className='col-start-2 text-[0.85em]'>
+          <Text value={social.network} /> <Text value={social.handle} />
+        </span>
+      ) : (
+        <>
+          <svg aria-hidden='true' focusable='false' viewBox={icon.viewBox} className='size-[0.9em] fill-current'>
+            <path d={icon.path} />
+          </svg>
+          <span className='text-[0.85em]'>
+            <span className='sr-only'>
+              <Text value={social.network} />{' '}
+            </span>
+            <Text value={social.handle} />
+          </span>
+        </>
+      )}
+    </span>
   );
 }
 
 /** The owner's socials from the profile Content, in file order. A Placeholder URL renders no link. */
 export function Socials() {
   return (
-    <ul data-socials aria-label={m.socials_label()} className='m-0 grid list-none gap-1 p-0 text-[0.85em]'>
+    <ul data-socials aria-label={m.socials_label()} className='m-0 grid list-none gap-1 p-0'>
       {profile.socials.map((social, index) => {
-        const label = (
-          <span className='inline-flex items-center gap-2 whitespace-nowrap'>
-            <Network network={social.network} /> <Text value={social.handle} />
-          </span>
-        );
+        const label = <Label social={social} />;
         return (
           // Socials have no id: file order is their identity.
           // eslint-disable-next-line @eslint-react/no-array-index-key

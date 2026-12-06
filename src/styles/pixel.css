@@ -18,16 +18,19 @@
     display: block;
   }
 
-  /* Where he lies: at the sidebar foot, and half size on the mobile top bar's bottom line (its <summary> is relative). */
+  /* Where he lies, always on a hairline drawn by SiteLayout. At the sidebar foot his front paws (x≈14 of the 120-wide
+     viewBox) sit on the nav's 2ch text line. On the mobile top bar, half size, 1ch after the name: a flex item pulled
+     down through the <summary>'s 0.75rem bottom padding onto its bottom line, pushing the menu button to the end. */
   .pixel[data-place='sidebar'] {
     width: 108px;
+    margin-left: calc(2ch - 108px * 14 / 120);
   }
 
   .pixel[data-place='bar'] {
-    position: absolute;
-    bottom: 0;
-    left: 46%;
+    flex: none;
+    align-self: flex-end;
     width: 60px;
+    margin: 0 auto -0.75rem 1ch;
   }
 
   .pixel svg {
@@ -38,10 +41,6 @@
 
   .pixel * {
     transform-box: fill-box;
-  }
-
-  .pixel .ground {
-    fill: var(--line);
   }
 
   .pixel .fur {

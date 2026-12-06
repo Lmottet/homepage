@@ -19,7 +19,9 @@ function OwnerName() {
 // Desktop (`md` and up): a 240px sticky sidebar with name, prompt line, nav and, at its foot, `menuExtra` and the switcher.
 // Below `md`: a top bar whose "menu" opens the nav, switcher and `menuExtra` (a `<details>`, so it works without JavaScript).
 // `menuExtra` is the slot for what the navigation carries on every Page (the socials).
-// Pixel, the owner's cat, sleeps at the sidebar foot and, below `md`, on the top bar's bottom line.
+// The nav's 2ch gutter is the sidebar's grid: markers (`> `, social icons) hang in it, words start after it.
+// Pixel, the owner's cat, sleeps on a hairline: at the sidebar foot, the full-width line above the socials; below `md`,
+// the top bar's bottom line, which stays under him when the menu opens.
 export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNode; menuExtra?: ReactNode }>) {
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
@@ -33,7 +35,9 @@ export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNo
           <MainNav />
         </div>
         <div className='grid gap-4'>
-          <Pixel place='sidebar' />
+          <div className='-mx-4 border-b border-line px-4'>
+            <Pixel place='sidebar' />
+          </div>
           {menuExtra}
           <LanguageSwitcher />
         </div>
@@ -41,7 +45,7 @@ export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNo
 
       {/* Keyed on the path so the menu closes after an in-app navigation. */}
       <details key={pathname} className='group border-b border-line md:hidden'>
-        <summary className='relative flex cursor-pointer list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden'>
+        <summary className='flex cursor-pointer list-none items-center border-line px-4 py-3 group-open:border-b [&::-webkit-details-marker]:hidden'>
           <OwnerName />
           <Pixel place='bar' />
           <span className='rounded-console border border-line px-3 py-0.5'>
@@ -49,10 +53,10 @@ export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNo
             <span className='hidden group-open:inline'>{m.menu_close()}</span>
           </span>
         </summary>
-        <div className='grid gap-4 px-4 pt-1 pb-4'>
+        <div className='grid gap-4 px-4 pt-3 pb-4'>
           <MainNav />
-          <LanguageSwitcher />
           {menuExtra}
+          <LanguageSwitcher />
         </div>
       </details>
 

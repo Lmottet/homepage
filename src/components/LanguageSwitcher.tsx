@@ -34,8 +34,9 @@ export function LanguageSwitcher() {
   const pathname = isNotFound && !isHydrated ? NOT_FOUND_PATH : locationPath;
   const current = getLocale();
   return (
-    <div data-language-switcher role='group' aria-label={m.language_label()} className='flex items-baseline gap-3'>
-      <span className='text-[0.78em] font-semibold tracking-label text-muted uppercase'>{m.language_heading()}</span>
+    // No visible label (the group is labelled for assistive tech): the Locales start on the nav's 2ch text line, less
+    // the links' own padding.
+    <div data-language-switcher role='group' aria-label={m.language_label()} className='flex items-baseline gap-3 ps-[calc(2ch-0.125rem)]'>
       {locales.map((locale) => (
         <a
           key={locale}

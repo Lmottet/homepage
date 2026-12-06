@@ -15,7 +15,8 @@ function ProjectEntry({ project, headingLevel, withDescription }: Readonly<{ pro
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <li data-project={project.id} className='grid gap-2'>
-      <div className='flex flex-wrap items-baseline gap-x-3'>
+      {/* Below `md` the year always gets its own line: a wrapping title would otherwise move it around. */}
+      <div className='flex flex-col md:flex-row md:flex-wrap md:items-baseline md:gap-x-3'>
         <Heading data-project-field='name' className='m-0 text-[1.1em] font-semibold text-strong'>
           <Text value={project.name} />
         </Heading>
@@ -31,7 +32,7 @@ function ProjectEntry({ project, headingLevel, withDescription }: Readonly<{ pro
           <Prose value={project.description} />
         </div>
       )}
-      <ul data-project-tech aria-label={m.project_tech_label()} className='m-0 flex list-none flex-wrap gap-x-3 p-0 text-[0.9em] text-muted'>
+      <ul data-project-tech aria-label={m.project_tech_label()} className='m-0 flex list-none flex-wrap gap-x-[2ch] p-0 text-[0.9em] text-muted'>
         {project.tech.map((name, index) => (
           // Tech names may repeat as Placeholders: file order is their identity.
           // eslint-disable-next-line @eslint-react/no-array-index-key
