@@ -1,0 +1,11 @@
+node_modules
+dist
+.wrangler
+.tanstack
+pnpm-lock.yaml
+src/paraglide
+src/routeTree.gen.ts
+# inlang writes its own git-ignored files here; only settings and the Paraglide config are ours.
+project.inlang/*
+!project.inlang/settings.json
+!project.inlang/paraglide.config.ts

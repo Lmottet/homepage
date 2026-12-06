@@ -1,0 +1,16 @@
+// Assets-only Worker: no `main`, no Worker script, no `account_id` (wrangler reads CLOUDFLARE_ACCOUNT_ID from the env).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "homepage",
+  // Must not be later than the workerd bundled with the pinned wrangler.
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./dist/client",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "routes": [{ "pattern": "lionelmottet.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": true,
+  "previews": {},
+}

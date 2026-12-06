@@ -1,3 +1,12 @@
 # Local agent/tool artifacts
 .claude/worktrees/
 .playwright-mcp/
+
+# Dependencies, build output and local tool state
+node_modules/
+dist/
+.wrangler/
+.tanstack/
+project.inlang/cache/
+.eslintcache
+*.log

@@ -1,0 +1,78 @@
+@import 'tailwindcss';
+/* Never scan build output: the client build lands in dist/ before the SSR build, which would change the CSS hash
+   between the two environments and leave the prerendered HTML pointing at a missing stylesheet. */
+@source not '../../dist';
+@import './fonts.css';
+@import './pixel.css';
+
+/* Console tokens (variant A). Dark first, mirrored to light through the system preference. No toggle. */
+:root {
+  --bg: #0c0d0f;
+  --surface: #14161a;
+  --line: #26292f;
+  --fg: #d4d4d8;
+  --muted: #8b8b94;
+  --strong: #f4f4f5;
+  --accent: #f5b83d;
+  --tracking-label: 0.14em;
+  --radius: 6px;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f6f3;
+    --surface: #ffffff;
+    --line: #dcdcd6;
+    --fg: #3f3f46;
+    --muted: #5c5c66;
+    --strong: #18181b;
+    --accent: #9a5b00;
+    color-scheme: light;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-strong: var(--strong);
+  --color-accent: var(--accent);
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'JetBrains Mono', ui-monospace, monospace;
+  --tracking-label: var(--tracking-label);
+  --radius-console: var(--radius);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--strong);
+  }
+
+  a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}

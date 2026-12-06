@@ -1,0 +1,353 @@
+/* Pixel, the owner's cat (#43), drawn by src/components/Pixel.tsx: a silver tabby with amber (--accent) eyes, asleep.
+   His palette derives from the Console tokens, so he follows light and dark. Asleep he breathes, and now and then
+   twitches an ear and the tip of his tail. Hover: an ear twitch, a tail flick, eyes half open. data-state="wake"
+   (click or tap): slow blinks and a head lift. data-state="greet" (once per visit): a tail flick and a slow blink.
+   Every motion sits under prefers-reduced-motion: no-preference, so reduced motion leaves a still, sleeping cat. */
+@layer components {
+  .pixel {
+    --pixel-fur: color-mix(in oklab, var(--muted) 55%, #b8b1a7);
+    --pixel-stripe: color-mix(in oklab, var(--pixel-fur) 36%, #1c1b1a);
+    --pixel-shade: color-mix(in oklab, var(--pixel-fur) 80%, #2b2b35);
+    --pixel-dorsal: color-mix(in oklab, var(--pixel-fur) 50%, var(--pixel-stripe));
+    --pixel-cream: color-mix(in oklab, var(--pixel-fur) 10%, #fbf5ec);
+    --pixel-cream-far: color-mix(in oklab, var(--pixel-fur) 30%, #fbf5ec);
+    --pixel-muzzle: color-mix(in oklab, var(--pixel-fur) 38%, var(--pixel-cream));
+    --pixel-spec: color-mix(in oklab, var(--pixel-fur) 62%, var(--pixel-cream));
+    --pixel-nose: color-mix(in oklab, #e8a3a0 82%, var(--pixel-fur));
+    --pixel-inner: color-mix(in oklab, #e8a3a0 52%, var(--pixel-fur));
+    display: block;
+  }
+
+  /* Where he lies, always on a hairline drawn by SiteLayout. At the sidebar foot his front paws (x≈14 of the 120-wide
+     viewBox) sit on the nav's 2ch text line. On the mobile top bar, half size, 1ch after the name: a flex item pulled
+     down through the <summary>'s 0.75rem bottom padding onto its bottom line, pushing the menu button to the end. */
+  .pixel[data-place='sidebar'] {
+    width: 108px;
+    margin-left: calc(2ch - 108px * 14 / 120);
+  }
+
+  .pixel[data-place='bar'] {
+    flex: none;
+    align-self: flex-end;
+    width: 60px;
+    margin: 0 auto -0.75rem 1ch;
+  }
+
+  .pixel svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .pixel * {
+    transform-box: fill-box;
+  }
+
+  .pixel .fur {
+    fill: var(--pixel-fur);
+  }
+
+  .pixel .shade {
+    fill: var(--pixel-shade);
+  }
+
+  .pixel .stripe {
+    fill: var(--pixel-stripe);
+  }
+
+  .pixel .cream {
+    fill: var(--pixel-cream);
+  }
+
+  .pixel .cream-far {
+    fill: var(--pixel-cream-far);
+  }
+
+  .pixel .inner {
+    fill: var(--pixel-inner);
+  }
+
+  .pixel .spec {
+    fill: var(--pixel-spec);
+  }
+
+  .pixel .muzzle {
+    fill: var(--pixel-muzzle);
+  }
+
+  .pixel .nose {
+    fill: var(--pixel-nose);
+  }
+
+  .pixel .iris {
+    fill: var(--accent);
+  }
+
+  .pixel .pupil {
+    fill: #16171a;
+  }
+
+  .pixel .glint {
+    fill: #fff;
+  }
+
+  .pixel .dorsal {
+    fill: none;
+    stroke: var(--pixel-dorsal);
+    stroke-width: 7;
+  }
+
+  .pixel :is(.lid, .lid-line, .mouth) {
+    fill: none;
+    stroke: var(--pixel-stripe);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pixel .lid {
+    stroke-width: 1.3;
+  }
+
+  .pixel .lid-line {
+    stroke-width: 1;
+  }
+
+  .pixel .mouth {
+    stroke-width: 0.85;
+  }
+
+  .pixel .whiskers {
+    fill: none;
+    stroke: var(--pixel-cream);
+    stroke-width: 0.5;
+    stroke-linecap: round;
+    opacity: 0.75;
+  }
+
+  .pixel .band {
+    fill: none;
+    stroke: var(--pixel-stripe);
+    stroke-width: 1.5;
+  }
+
+  /* The tail: a fur stroke with stripe-coloured dashes on top for the rings, then a short dark tip. */
+  .pixel :is(.tail-fur, .tail-rings, .tip-rings, .tip-end) {
+    fill: none;
+    stroke-width: 6;
+  }
+
+  .pixel :is(.tail-fur, .tip-end) {
+    stroke-linecap: round;
+  }
+
+  .pixel .tail-fur {
+    stroke: var(--pixel-fur);
+  }
+
+  .pixel :is(.tail-rings, .tip-rings, .tip-end) {
+    stroke: var(--pixel-stripe);
+  }
+
+  .pixel .tail-rings {
+    stroke-dasharray: 0 3.4 2.2 4.2 2.6 3.8 3 3.4 3.4 3 3.6 2.8 3.8 30;
+  }
+
+  .pixel .tip-rings {
+    stroke-dasharray: 0 1.6 2.6 2.2 30;
+  }
+
+  /* The rig: each moving part turns or scales about its own joint. Eyes are closed unless a state opens them. */
+  .pixel .body {
+    transform-origin: 50% 100%;
+  }
+
+  .pixel .head {
+    transform-origin: 70% 100%;
+  }
+
+  .pixel .ear {
+    transform-origin: 20% 100%;
+  }
+
+  .pixel .tail-tip {
+    transform-origin: 100% 100%;
+  }
+
+  .pixel .eyes-open {
+    transform: scaleY(0);
+    transform-origin: 50% 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pixel .body {
+      animation: pixel-breathe 4.2s ease-in-out infinite;
+    }
+
+    .pixel .eyes-open {
+      transition: transform 0.45s;
+    }
+
+    /* Asleep: the ear and the tail tip twitch out of step. */
+    .pixel[data-state='asleep'] .ear {
+      animation: pixel-ear 9s ease-out infinite;
+    }
+
+    .pixel[data-state='asleep'] .tail-tip {
+      animation: pixel-tail-tip 7s ease-in-out 2s infinite;
+    }
+
+    .pixel[data-state='wake'] .eyes-open {
+      animation: pixel-wake 4.6s ease-in-out forwards;
+    }
+
+    .pixel[data-state='wake'] .head {
+      animation: pixel-lift 4.6s ease-in-out;
+    }
+
+    .pixel[data-state='greet'] .tail-tip {
+      animation: pixel-flick 0.9s ease-in-out 0.1s;
+    }
+
+    .pixel[data-state='greet'] .eyes-open {
+      animation: pixel-greet 2.8s ease-in-out 0.6s;
+    }
+  }
+
+  /* Hover only where a pointer can hover: a tap would leave it stuck on touch screens. */
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .pixel:hover .ear {
+      animation: pixel-ear-hover 0.45s ease-out 2;
+    }
+
+    .pixel:hover .tail-tip {
+      animation: pixel-flick 0.8s ease-in-out;
+    }
+
+    .pixel:hover .eyes-open {
+      transform: scaleY(0.32);
+    }
+  }
+
+  /* On a short window he makes room in the sidebar. With him it needs 410px of height (339px without) while the
+     socials are one placeholder row; each more social adds about 31px, so 560px leaves room for five. Measure again
+     when the sidebar gains a nav entry or a sixth social. */
+  @media (height < 560px) {
+    .pixel[data-place='sidebar'] {
+      display: none;
+    }
+  }
+
+  @media print {
+    .pixel {
+      display: none;
+    }
+  }
+
+  @keyframes pixel-breathe {
+    50% {
+      transform: scaleY(1.045);
+    }
+  }
+
+  @keyframes pixel-ear {
+    0%,
+    92%,
+    96%,
+    100% {
+      transform: none;
+    }
+
+    93.5% {
+      transform: rotate(-16deg);
+    }
+
+    97.5% {
+      transform: rotate(-9deg);
+    }
+  }
+
+  @keyframes pixel-ear-hover {
+    40% {
+      transform: rotate(-16deg);
+    }
+  }
+
+  @keyframes pixel-tail-tip {
+    0%,
+    86%,
+    100% {
+      transform: none;
+    }
+
+    91% {
+      transform: rotate(16deg);
+    }
+
+    95% {
+      transform: rotate(-5deg);
+    }
+  }
+
+  @keyframes pixel-flick {
+    35% {
+      transform: rotate(22deg);
+    }
+
+    65% {
+      transform: rotate(-8deg);
+    }
+  }
+
+  /* Eyes open, two slow blinks, then back to sleep. */
+  @keyframes pixel-wake {
+    0% {
+      transform: scaleY(0);
+    }
+
+    8%,
+    24%,
+    42%,
+    58%,
+    76%,
+    88% {
+      transform: scaleY(1);
+    }
+
+    34%,
+    68% {
+      transform: scaleY(0.08);
+    }
+
+    100% {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes pixel-lift {
+    10%,
+    86% {
+      transform: translateY(-3px) rotate(-5deg);
+    }
+  }
+
+  /* A slow blink, the cat's hello: eyes half open, closed, half open, then shut again. */
+  @keyframes pixel-greet {
+    0%,
+    100% {
+      transform: scaleY(0);
+    }
+
+    25%,
+    42% {
+      transform: scaleY(0.5);
+    }
+
+    72% {
+      transform: scaleY(0.04);
+    }
+
+    84% {
+      transform: scaleY(0.35);
+    }
+  }
+}

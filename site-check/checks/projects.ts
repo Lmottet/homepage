@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+
+import type { HTMLElement } from 'node-html-parser';
+
+import { projects, type Project } from '../../src/content/projects.ts';
+import { isPlaceholder, localize, type Locale } from '../../src/content/types.ts';
+import { uiStrings } from '../../src/site/ui-strings.ts';
+import { assertShows, exactlyOne, isMarked, shownText } from '../assertions.ts';
+import { defineCheck, type SiteClient } from '../context.ts';
+
+// Markup hooks (stable attributes, not visual classes):
+//   Projects Page: <main> … <ul data-projects><li data-project="<id>">…</li></ul>
+//   Home:          <main> … <ul data-featured-projects><li data-project="<id>">…</li></ul>
+//   in an entry:   [data-project-field="name"|"year"|"summary"], [data-project-tech] li, [data-project-link="<kind>"]
+// A Placeholder renders as an element with `data-placeholder` whose text is its hint; a Placeholder link URL renders no <a>.
+
+function assertEntries(list: HTMLElement, expected: readonly Project[], locale: Locale, path: string): void {
+  const entries = list.querySelectorAll('[data-project]');
+  assert.deepEqual(
+    entries.map((entry) => entry.getAttribute('data-project')),
+    expected.map((project) => project.id),
+    `Project entries on ${path}, in file order`,
+  );
+  const messages = uiStrings[locale];
+  for (const [index, project] of expected.entries()) {
+    const entry = entries[index];
+    assert.ok(entry);
+    const where = `${project.id} on ${path}`;
+    assertShows(exactlyOne(entry, '[data-project-field="name"]', where), localize(project.name, locale), `name of ${where}`);
+    assertShows(exactlyOne(entry, '[data-project-field="year"]', where), project.year, `year of ${where}`);
+    assertShows(exactlyOne(entry, '[data-project-field="summary"]', where), localize(project.summary, locale), `summary of ${where}`);
+    const tech = exactlyOne(entry, '[data-project-tech]', where).querySelectorAll('li');
+    assert.deepEqual(
+      tech.map((item) => item.text.trim()),
+      project.tech.map((name) => shownText(name)),
+      `tech of ${where}`,
+    );
+    const links = entry.querySelectorAll('[data-project-link]');
+    assert.deepEqual(
+      links.map((link) => link.getAttribute('data-project-link')),
+      project.links.map((link) => link.kind),
+      `link kinds of ${where}`,
+    );
+    for (const [linkIndex, link] of project.links.entries()) {
+      const element = links[linkIndex];
+      assert.ok(element);
+      const label = messages[`project_link_${link.kind}`];
+      assert.ok(label, `UI String project_link_${link.kind} in ${locale}`);
+      assert.ok(element.text.includes(label), `${link.kind} link of ${where} is labelled "${label}"`);
+      const anchors = element.tagName === 'A' ? [element] : element.querySelectorAll('a');
+      if (isPlaceholder(link.url)) {
+        assert.equal(anchors.length, 0, `${link.kind} link of ${where}: no <a> for a Placeholder URL`);
+        assert.ok(isMarked(element), `${link.kind} link of ${where}: shown as Placeholder text`);
+      } else {
+        assert.equal(anchors.length, 1, `${link.kind} link of ${where}: one <a>`);
+        assert.equal(anchors[0]?.getAttribute('href'), link.url, `${link.kind} link href of ${where}`);
+      }
+    }
+  }
+  // Every <a> in a Project entry points somewhere real.
+  for (const anchor of list.querySelectorAll('a')) {
+    const href = anchor.getAttribute('href') ?? '';
+    assert.ok(href !== '' && href !== '#', `no empty or fake href in Project entries on ${path}`);
+  }
+}
+
+async function mainOf(site: SiteClient, path: string): Promise<HTMLElement> {
+  const response = await site.get(path);
+  return exactlyOne(response.html(), 'main', path);
+}
+
+async function entryIds(site: SiteClient, path: string, listSelector: string): Promise<(string | undefined)[]> {
+  const main = await mainOf(site, path);
+  return main.querySelectorAll(`${listSelector} [data-project]`).map((entry) => entry.getAttribute('data-project'));
+}
+
+export default defineCheck('projects', ({ site, localizedPages, test }) => {
+  for (const { page, locale, path } of localizedPages) {
+    if (page.id === 'projects') {
+      test(`${path} shows every Project from Content, in file order`, async () => {
+        const main = await mainOf(site, path);
+        assertEntries(exactlyOne(main, '[data-projects]', path), projects, locale, path);
+      });
+    } else if (page.id === 'home') {
+      test(`${path} shows every Featured Project from Content, in file order`, async () => {
+        const main = await mainOf(site, path);
+        assertEntries(
+          exactlyOne(main, '[data-featured-projects]', path),
+          projects.filter((project) => project.featured),
+          locale,
+          path,
+        );
+      });
+    }
+  }
+
+  // Independent of the Content module: both Locales list the same Projects, and Home's are a subsequence of the Projects Page.
+  test('Both Locales list the same Projects; Home lists a subsequence of the Projects Page', async () => {
+    const all = await entryIds(site, '/projects', '[data-projects]');
+    const featured = await entryIds(site, '/', '[data-featured-projects]');
+    assert.ok(all.length > 0, 'at least one Project on /projects');
+    assert.deepEqual(await entryIds(site, '/fr/projects', '[data-projects]'), all, '/fr/projects lists what /projects lists');
+    assert.deepEqual(await entryIds(site, '/fr', '[data-featured-projects]'), featured, '/fr features what / features');
+    let cursor = 0;
+    for (const id of featured) {
+      cursor = all.indexOf(id, cursor) + 1;
+      assert.ok(cursor > 0, `Featured Project ${String(id)} appears on /projects, in the same order`);
+    }
+  });
+});
