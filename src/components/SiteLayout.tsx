@@ -57,7 +57,7 @@ export function SiteLayout({ children, menuExtra }: Readonly<{ children: ReactNo
       </details>
 
       <main className='min-w-0 px-4 pt-6 pb-12 md:px-12 md:pt-12 md:pb-16'>
-        <div className='max-w-[68ch]'>{children}</div>
+        <div className='max-w-[80ch]'>{children}</div>
       </main>
     </div>
   );
