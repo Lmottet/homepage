@@ -1,6 +1,7 @@
 import { Link, rootRouteId } from '@tanstack/react-router';
 
 import { m } from '../paraglide/messages';
+import { Prompt } from './Prompt';
 
 /** Default Locale path of the Not Found Page, as in the Page registry. */
 export const NOT_FOUND_PATH = '/404';
@@ -16,12 +17,15 @@ export function isNotFoundPage(matches: readonly { routeId: string }[]): boolean
 /** The Not Found Page content: UI Strings only. Rendered as the root `notFoundComponent`, never as its own route. */
 export function NotFound() {
   return (
-    <section data-not-found className='grid gap-4'>
-      <h1 className='m-0 text-strong'>{m.not_found_heading()}</h1>
-      <p className='m-0'>{m.not_found_body()}</p>
-      <p className='m-0'>
-        <Link to='/'>{m.not_found_home()}</Link>
-      </p>
-    </section>
+    <>
+      <Prompt command='cd page' />
+      <section data-not-found className='mt-2 grid gap-4'>
+        <h1 className='m-0 text-strong'>{m.not_found_heading()}</h1>
+        <p className='m-0'>{m.not_found_body()}</p>
+        <p className='m-0'>
+          <Link to='/'>{m.not_found_home()}</Link>
+        </p>
+      </section>
+    </>
   );
 }
