@@ -50,34 +50,34 @@ It worked, and React became our default for every new project. I set up the tool
   {
     title: { en: 'A shared library instead of copy-paste', fr: 'Une bibliothèque partagée plutôt que du copier-coller' },
     description: {
-      en: `Every project kept rebuilding the same plumbing, so I created our internal .NET library, and I am its sole maintainer. One NuGet package covers transactional and scheduled emails, scheduled reports delivered as spreadsheets, Liquid templating, and composable prompts for LLM features, on ASP.NET and Azure Functions.
+      en: `Every project kept rebuilding the same plumbing, so I created our internal .NET / C# library, and I am its sole maintainer. One NuGet package covers transactional and scheduled emails, scheduled reports delivered as spreadsheets, Liquid templating, and composable prompts for LLM features, on ASP.NET and Azure Functions.
 
 Projects plug it in instead of rewriting it, and a fix or an improvement reaches all of them at once.`,
-      fr: `Chaque projet reconstruisait la même tuyauterie : j'ai donc créé notre bibliothèque .NET interne, dont je suis l'unique mainteneur. Un seul package NuGet couvre les e-mails transactionnels et planifiés, les rapports planifiés livrés sous forme de tableurs, le templating Liquid et la composition de prompts pour les fonctionnalités à base de LLM, sur ASP.NET et Azure Functions.
+      fr: `Chaque projet reconstruisait la même tuyauterie : j'ai donc créé notre bibliothèque .NET / C# interne, dont je suis l'unique mainteneur. Un seul package NuGet couvre les e-mails transactionnels et planifiés, les rapports planifiés livrés sous forme de tableurs, le templating Liquid et la composition de prompts pour les fonctionnalités à base de LLM, sur ASP.NET et Azure Functions.
 
 Les projets la branchent au lieu de la réécrire, et un correctif ou une amélioration leur parvient à tous d'un coup.`,
     },
-    tech: ['.NET', 'NuGet', 'Azure Functions', 'Liquid'],
+    tech: ['.NET / C#', 'NuGet', 'Azure Functions', 'Liquid'],
   },
   {
     title: { en: 'One template for every new project', fr: 'Un template pour chaque nouveau projet' },
     description: {
       en: `I built the fullstack template new products start from, so a project begins with our best practices already in place rather than a blank page.
 
-It covers the whole stack: a .NET API with authentication and database migrations, Azure Functions, a React web app and an admin console, an Expo mobile app, and Terraform for the infrastructure. A complete example runs through every layer as the pattern to copy, and a setup guide takes a fresh clone all the way to a deployed project.`,
+It covers the whole stack: a .NET / C# API with authentication and database migrations, Azure Functions, a React web app and an admin console, an Expo mobile app, and Terraform for the infrastructure. A complete example runs through every layer as the pattern to copy, and a setup guide takes a fresh clone all the way to a deployed project.`,
       fr: `J'ai construit le template fullstack dont partent les nouveaux produits, pour qu'un projet démarre avec nos bonnes pratiques déjà en place plutôt qu'avec une page blanche.
 
-Il couvre toute la stack : une API .NET avec authentification et migrations de base de données, des Azure Functions, une application web React et une console d'administration, une application mobile Expo, et Terraform pour l'infrastructure. Un exemple complet traverse chaque couche comme modèle à reproduire, et un guide d'installation mène d'un clone tout neuf jusqu'à un projet déployé.`,
+Il couvre toute la stack : une API .NET / C# avec authentification et migrations de base de données, des Azure Functions, une application web React et une console d'administration, une application mobile Expo, et Terraform pour l'infrastructure. Un exemple complet traverse chaque couche comme modèle à reproduire, et un guide d'installation mène d'un clone tout neuf jusqu'à un projet déployé.`,
     },
-    tech: ['.NET', 'React', 'Expo', 'Azure Functions', 'Terraform'],
+    tech: ['.NET / C#', 'React', 'Expo', 'Azure Functions', 'Terraform'],
   },
   {
     title: { en: 'Shared AI skills for the whole team', fr: "Des skills d'IA partagés par toute l'équipe" },
     description: {
-      en: `As AI coding agents became part of daily work, I gathered our team's know-how into shared skills, packaged as a Claude Code plugin: preferred libraries per stack, how we layer a .NET API, how we structure React and Expo apps, our git workflow.
+      en: `As AI coding agents became part of daily work, I gathered our team's know-how into shared skills, packaged as a Claude Code plugin: preferred libraries per stack, how we layer a .NET / C# API, how we structure React and Expo apps, our git workflow.
 
 Projects rely on them instead of copy-pasting the same guidance, specialised knowledge lives in one place, and a release flow means everyone gets an update only once it is ready.`,
-      fr: `Quand les agents de code IA sont entrés dans le travail quotidien, j'ai rassemblé le savoir-faire de l'équipe en skills partagés, distribués sous forme de plugin Claude Code : bibliothèques préférées par stack, découpage en couches d'une API .NET, structure des applications React et Expo, workflow git.
+      fr: `Quand les agents de code IA sont entrés dans le travail quotidien, j'ai rassemblé le savoir-faire de l'équipe en skills partagés, distribués sous forme de plugin Claude Code : bibliothèques préférées par stack, découpage en couches d'une API .NET / C#, structure des applications React et Expo, workflow git.
 
 Les projets s'appuient dessus au lieu de recopier les mêmes consignes, le savoir spécialisé vit en un seul endroit, et un circuit de release fait que chacun ne reçoit une mise à jour qu'une fois prête.`,
     },

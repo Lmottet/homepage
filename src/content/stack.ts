@@ -9,12 +9,12 @@ export interface StackCategory {
 }
 
 export const stack = [
-  { label: { en: 'Languages', fr: 'Langages' }, items: ['TypeScript', 'C#', 'Java'] },
+  { label: { en: 'Languages', fr: 'Langages' }, items: ['TypeScript', 'Java'] },
+  { label: { en: 'Back end', fr: 'Back-end' }, items: ['.NET / C#', 'Entity Framework', 'Spring Boot', 'Flowable'] },
   {
     label: { en: 'Web and mobile', fr: 'Web et mobile' },
-    items: ['React', 'React Native', 'Expo', 'Next.js', 'Vite', 'TanStack Router', 'Mantine'],
+    items: ['React', 'Next.js', 'Vite', 'TanStack Router', 'Mantine', 'React Native', 'Expo'],
   },
-  { label: { en: 'Back end', fr: 'Back-end' }, items: ['.NET', 'Entity Framework', 'Spring Boot', 'Flowable'] },
   { label: { en: 'Tooling', fr: 'Outillage' }, items: ['ESLint', 'Prettier', 'webpack'] },
   { label: { en: 'DevOps and infrastructure', fr: 'DevOps et infrastructure' }, items: ['GitHub Actions', 'Terraform', 'Azure'] },
   { label: { en: 'AI', fr: 'IA' }, items: ['Claude Code', 'GitHub Copilot'] },
