@@ -18,17 +18,17 @@ export const initiatives = [
   {
     title: { en: 'React, one component at a time', fr: 'React, un composant à la fois' },
     description: {
-      en: `I brought React to a team that built on ASP.NET. Instead of a rewrite, I mounted React components inside the existing ASP pages, the same gradual path that worked for React at Meta.
+      en: `I brought React to a team that built on ASP.NET. Instead of a rewrite, we wrote new code as React components and mounted them inside the existing ASP.NET apps, the same gradual path that worked for React at Meta. Each round of maintenance then moved a little more of an app over.
 
-It worked, and React became our default for every new project. I set up the tooling and the practices around it, following the industry standard as it moved: ESLint, Prettier and webpack first, then Next.js, then Vite with TanStack Router. We have built close to 20 React apps since.`,
-      fr: `J'ai fait entrer React dans une équipe qui travaillait en ASP.NET. Plutôt que de tout réécrire, j'ai intégré des composants React dans les pages ASP existantes, la même approche progressive qui a réussi à React chez Meta.
+In parallel, every new front end was written in React from the start, and React became our default. I set up the tooling and the practices around it, following the industry standard as it moved: ESLint, Prettier and webpack first, then Next.js, then Vite with TanStack Router. We have built close to 20 React apps since.`,
+      fr: `J'ai fait entrer React dans une équipe qui travaillait en ASP.NET. Plutôt que de tout réécrire, nous avons écrit le nouveau code en composants React, intégrés dans les applications ASP.NET existantes, la même approche progressive qui a réussi à React chez Meta. Chaque maintenance faisait ensuite basculer un peu plus de l'application.
 
-Ça a marché, et React est devenu notre choix par défaut pour chaque nouveau projet. J'ai mis en place l'outillage et les bonnes pratiques autour, en suivant les standards du moment : ESLint, Prettier et webpack d'abord, puis Next.js, puis Vite avec TanStack Router. Nous avons construit près de 20 applications React depuis.`,
+En parallèle, chaque nouveau front end a été écrit en React dès le départ, et React est devenu notre choix par défaut. J'ai mis en place l'outillage et les bonnes pratiques autour, en suivant les standards du moment : ESLint, Prettier et webpack d'abord, puis Next.js, puis Vite avec TanStack Router. Nous avons construit près de 20 applications React depuis.`,
     },
     tech: ['React', 'ASP.NET', 'ESLint', 'Prettier', 'webpack', 'Next.js', 'Vite', 'TanStack Router'],
     outcome: {
-      en: 'Brought into an ASP.NET team without a rewrite. React became our default, with close to 20 apps built since.',
-      fr: 'Introduit dans une équipe ASP.NET sans tout réécrire. React est devenu notre choix par défaut, avec près de 20 applications construites depuis.',
+      en: 'New React code inside existing ASP.NET apps, migrated a little further with each round of maintenance, while new front ends started in React.',
+      fr: 'Du nouveau code React dans les applications ASP.NET existantes, migrées un peu plus à chaque maintenance, pendant que les nouveaux front ends démarraient en React.',
     },
     featured: true,
   },
@@ -91,17 +91,17 @@ Les projets la branchent au lieu de la réécrire, et un correctif ou une améli
   {
     title: { en: 'One template for every new project', fr: 'Un template pour chaque nouveau projet' },
     description: {
-      en: `I built the fullstack template new products start from, so a project begins with our best practices already in place rather than a blank page.
+      en: `I built the fullstack template new products start from, so a project begins as a working app with our best practices already in place, rather than a blank page.
 
-It covers the whole stack: a .NET / C# API with authentication and database migrations, Azure Functions, a React web app and an admin console, an Expo mobile app, and Terraform for the infrastructure. A complete example runs through every layer as the pattern to copy, and a setup guide takes a fresh clone all the way to a deployed project.`,
-      fr: `J'ai construit le template fullstack dont partent les nouveaux produits, pour qu'un projet démarre avec nos bonnes pratiques déjà en place plutôt qu'avec une page blanche.
+It covers the whole stack: a .NET / C# API with authentication and database migrations, Azure Functions, a React web app and an admin console, an Expo mobile app, Terraform for the infrastructure, and GitHub Actions pipelines that deploy it all. A complete example runs through every layer as the pattern to copy, and a setup guide takes a fresh clone all the way to a deployed project.`,
+      fr: `J'ai construit le template fullstack dont partent les nouveaux produits, pour qu'un projet démarre comme une application qui fonctionne, avec nos bonnes pratiques déjà en place, plutôt qu'avec une page blanche.
 
-Il couvre toute la stack : une API .NET / C# avec authentification et migrations de base de données, des Azure Functions, une application web React et une console d'administration, une application mobile Expo, et Terraform pour l'infrastructure. Un exemple complet traverse chaque couche comme modèle à reproduire, et un guide d'installation mène d'un clone tout neuf jusqu'à un projet déployé.`,
+Il couvre toute la stack : une API .NET / C# avec authentification et migrations de base de données, des Azure Functions, une application web React et une console d'administration, une application mobile Expo, Terraform pour l'infrastructure, et des pipelines GitHub Actions qui déploient le tout. Un exemple complet traverse chaque couche comme modèle à reproduire, et un guide d'installation mène d'un clone tout neuf jusqu'à un projet déployé.`,
     },
-    tech: ['.NET / C#', 'React', 'Expo', 'Azure Functions', 'Terraform'],
+    tech: ['.NET / C#', 'React', 'Expo', 'Azure Functions', 'Terraform', 'GitHub Actions'],
     outcome: {
-      en: 'New products start with our best practices already in place, from the API to the infrastructure, instead of a blank page.',
-      fr: "Les nouveaux produits démarrent avec nos bonnes pratiques déjà en place, de l'API à l'infrastructure, plutôt qu'avec une page blanche.",
+      en: 'New products start as a working app and API, with authentication, CI/CD and infrastructure as code, ready to deploy instead of a blank page.',
+      fr: "Les nouveaux produits démarrent comme une application et une API qui fonctionnent, avec authentification, CI/CD et infrastructure as code, prêtes à déployer plutôt qu'une page blanche.",
     },
     featured: true,
   },
