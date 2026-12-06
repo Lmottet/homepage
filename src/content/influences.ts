@@ -21,8 +21,16 @@ export const influences = [
     name: 'Matt Pocock',
     url: 'https://github.com/mattpocock',
     note: {
-      en: 'I followed him from the day I chose TypeScript for our first React projects, and learned a lot from him. He also taught me much of what I know about AI-based engineering: my daily workflow leans heavily on his skills.',
-      fr: "Je le suis depuis que j'ai choisi TypeScript pour nos premiers projets React, et j'ai beaucoup appris de lui. Il m'a aussi appris une bonne part de ce que je sais de l'ingénierie avec l'IA : mon workflow quotidien repose largement sur ses skills.",
+      en: 'I have followed his work since I chose TypeScript for our first React projects, and learned a lot from it. His writing shaped much of how I approach AI-based engineering too: my daily workflow leans heavily on his skills.',
+      fr: "Je suis son travail depuis que j'ai choisi TypeScript pour nos premiers projets React, et j'en ai beaucoup appris. Ce qu'il publie a aussi largement façonné ma façon d'aborder l'ingénierie avec l'IA : mon workflow quotidien repose largement sur ses skills.",
+    },
+  },
+  {
+    name: 'TanStack',
+    url: 'https://tanstack.com',
+    note: {
+      en: 'I admire their work, their philosophy and their work ethic. I love building with their tools: they give me great developer experience, and I trust the quality I can deliver with them.',
+      fr: "J'admire leur travail, leur philosophie et leur éthique de travail. J'aime construire avec leurs outils : ils m'offrent une excellente expérience de développement, et j'ai confiance dans la qualité que je peux livrer avec eux.",
     },
   },
   {
