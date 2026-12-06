@@ -121,7 +121,9 @@ Agents write **only Placeholders**, never personal Content; the only real value 
   as `/build-info.json`. The `placeholders` check reads it from the served Site (fails if missing), always prints the
   count (`data-placeholder` elements plus `<title>`/`meta[content]` containing `[placeholder]`), and fails when it is
   `false` and the count is above zero.
-- Site check hooks used by Home: `h1`, `main [data-profile="headline"|"short-bio"]`, `main [data-socials] [data-social]`.
+- Site check hooks used by Home: `h1`, `main [data-profile="headline"|"short-bio"]`, `main [data-socials] [data-social]`,
+  and the Featured Initiatives `main [data-featured-initiatives] [data-initiative]` (`[data-initiative-title]`,
+  `[data-initiative-outcome]`), in file order, before the Featured Projects.
   Socials also render in the sidebar foot and mobile menu (`SiteLayout`'s `menuExtra`, set in `__root.tsx`).
 - About (#36): modules `initiatives.ts` (no org, role or date fields; `about.type-test.ts` proves it), `stack.ts`,
   `influences.ts` (`influenceDomain(url)` derives the shown domain, host without `www.`; never add a domain field).

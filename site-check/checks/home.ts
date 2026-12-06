@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 
+import { initiatives } from '../../src/content/initiatives.ts';
 import { profile } from '../../src/content/profile.ts';
 import { isPlaceholder, localize } from '../../src/content/types.ts';
 import { assertShows, exactlyOne, shownText } from '../assertions.ts';
@@ -7,6 +8,7 @@ import { defineCheck } from '../context.ts';
 
 // Markup hooks (stable attributes, not visual classes):
 //   <main> … <h1>name</h1> <p data-profile="headline">…</p> <p data-profile="short-bio">…</p>
+//   <ul data-featured-initiatives><li data-initiative> [data-initiative-title] [data-initiative-outcome]</li></ul>, before Featured Projects
 //   <ul data-socials><li data-social>…</li></ul>
 // A Placeholder renders as an element with `data-placeholder` whose text is its hint.
 
@@ -21,6 +23,28 @@ export default defineCheck('home', ({ site, localizedPages, test }) => {
       const main = exactlyOne(html, 'main', path);
       assertShows(exactlyOne(main, '[data-profile="headline"]', path), localize(profile.headline, locale), `headline on ${path}`);
       assertShows(exactlyOne(main, '[data-profile="short-bio"]', path), localize(profile.shortBio, locale), `short bio on ${path}`);
+    });
+
+    test(`${path} shows every Featured Initiative from Content, title and outcome, in file order, before Featured Projects`, async () => {
+      const response = await site.get(path);
+      const main = exactlyOne(response.html(), 'main', path);
+      const list = exactlyOne(main, '[data-featured-initiatives]', path);
+      const featured = initiatives.filter((initiative) => initiative.featured);
+      assert.ok(featured.length > 0, 'at least one Featured Initiative in Content');
+      const entries = list.querySelectorAll('[data-initiative]');
+      assert.equal(entries.length, featured.length, `Featured Initiatives on ${path}`);
+      for (const [index, initiative] of featured.entries()) {
+        const entry = entries[index];
+        const where = `Featured Initiative ${index} on ${path}`;
+        assert.ok(entry, where);
+        assertShows(exactlyOne(entry, '[data-initiative-title]', where), localize(initiative.title, locale), `${where} title`);
+        assertShows(exactlyOne(entry, '[data-initiative-outcome]', where), localize(initiative.outcome, locale), `${where} outcome`);
+      }
+      const html = main.toString();
+      assert.ok(
+        html.indexOf('data-featured-initiatives') < html.indexOf('data-featured-projects'),
+        `Featured Initiatives come before Featured Projects on ${path}`,
+      );
     });
 
     test(`${path} lists every social from Content, in file order`, async () => {

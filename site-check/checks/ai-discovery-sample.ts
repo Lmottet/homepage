@@ -65,8 +65,15 @@ const SAMPLE: DiscoveryContent = {
       title: { en: 'Typed content', fr: 'Contenu typé' },
       description: { en: 'Moved the **team** to typed modules:\n- one\n- two', fr: placeholder('description') },
       tech: ['TypeScript', placeholder('tech')],
+      outcome: { en: 'Typed everywhere.', fr: placeholder('outcome') },
+      featured: true,
     },
-    { title: placeholder('Initiative title'), description: { en: 'Never shown.', fr: 'Jamais affiché.' } },
+    {
+      title: placeholder('Initiative title'),
+      description: { en: 'Never shown.', fr: 'Jamais affiché.' },
+      outcome: placeholder('outcome'),
+      featured: false,
+    },
   ],
   influences: [
     { name: 'A Book', url: 'https://books.example.com/a', note: { en: 'Shaped how I test.', fr: 'A façonné mes tests.' } },

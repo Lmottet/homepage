@@ -21,6 +21,8 @@
 **Initiative**: a piece of work the owner drove that changed how a team builds software (a stack direction, a dev practice). Never tied to an employer, role, or dates.
 _Avoid_: achievement, experience, job
 
+**Featured Initiative**: an Initiative the owner has chosen to also show on the Home Page, as its title and a one-line outcome, before the Featured Projects.
+
 **About Page**: the Page presenting who the owner is and what they work with. It is a profile, not a career record: no employers, job history, or résumé framing.
 _Avoid_: CV, résumé
 

@@ -27,8 +27,8 @@ export const profile = {
     fr: "Développeur. J'apporte de nouvelles pratiques aux équipes, et je les enseigne.",
   },
   shortBio: {
-    en: 'I keep up with best practices and industry trends, push them forward and lead the way. I brought React, React Native, GitHub Actions and Terraform to my team, always with a strong focus on teaching.',
-    fr: "Je suis de près les bonnes pratiques et les tendances du secteur, je les fais avancer et j'ouvre la voie. J'ai fait adopter React, React Native, GitHub Actions et Terraform à mon équipe, toujours avec une grande place pour la pédagogie.",
+    en: 'I keep up with best practices and where the industry is heading. A new practice only pays off when the whole team uses it, so I set up the tooling and conventions, and I take the time to explain them.',
+    fr: "Je suis de près les bonnes pratiques et la direction que prend le secteur. Une nouvelle pratique ne porte ses fruits que si toute l'équipe l'adopte : je mets en place l'outillage et les conventions, et je prends le temps de les expliquer.",
   },
   bio: {
     en: `My main strength is keeping up with best practices and where the industry is heading, then pushing them forward and leading the way for the team.

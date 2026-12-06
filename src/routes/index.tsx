@@ -4,6 +4,7 @@ import { ProjectList } from '../components/ProjectList';
 import { Prompt } from '../components/Prompt';
 import { Socials } from '../components/Socials';
 import { Text } from '../components/Text';
+import { initiatives } from '../content/initiatives';
 import { profile } from '../content/profile';
 import { projects } from '../content/projects';
 import { m } from '../paraglide/messages';
@@ -11,6 +12,9 @@ import { m } from '../paraglide/messages';
 export const Route = createFileRoute('/')({
   component: Home,
 });
+
+// Featured Initiatives, in file order: the evidence for the headline, so they come before Featured Projects.
+const featuredInitiatives = initiatives.filter((initiative) => initiative.featured);
 
 function Home() {
   return (
@@ -24,6 +28,26 @@ function Home() {
         <p data-profile='short-bio' className='m-0'>
           <Text value={profile.shortBio} />
         </p>
+      </section>
+
+      <section aria-labelledby='home-featured-initiatives'>
+        <h2 id='home-featured-initiatives' className='mb-6 border-b border-line pb-2 text-[0.8em] font-semibold tracking-label uppercase'>
+          {m.featured_initiatives_heading()}
+        </h2>
+        <ul data-featured-initiatives className='m-0 grid list-none gap-6 p-0'>
+          {featuredInitiatives.map((initiative, index) => (
+            // Initiatives have no id: file order is their identity.
+            // eslint-disable-next-line @eslint-react/no-array-index-key
+            <li key={index} data-initiative className='grid gap-1'>
+              <h3 data-initiative-title className='m-0 text-[1.1em] font-semibold text-strong'>
+                <Text value={initiative.title} />
+              </h3>
+              <p data-initiative-outcome className='m-0'>
+                <Text value={initiative.outcome} />
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby='home-featured-projects'>
